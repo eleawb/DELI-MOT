@@ -1,6 +1,6 @@
 # projetProgGroupe19
 
-# CEST MOI YASIR
+# CEST MOI YASIR ET MANAL
 
 ## Getting started
 
