@@ -1,6 +1,7 @@
 # projetProgGroupe19
 
-# CEST MOI YASIR ET MANAL COUCOU C'EST ELEA, c'est kelian j'ai réussi
+#Arrivée de tout le monde
+CEST MOI YASIR ET MANAL COUCOU C'EST ELEA, c'est kelian j'ai réussi a m'en sortir hehehe
 
 ## Getting started
 
