@@ -60,7 +60,8 @@
         });
 
         socket.on('partiePrête', data => {
-            alert(data.message);
+            alert(data.message);  // Affiche le message de la partie prête
+            window.location.href = '/jeu';  // Redirige vers la page de jeu
         });
 
         function updatePlayerList(nomsJoueurs) {

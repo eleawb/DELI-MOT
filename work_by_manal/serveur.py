@@ -1,6 +1,5 @@
 from flask import Flask, render_template, jsonify, request
 from flask_socketio import SocketIO, emit
-
 import random
 
 app = Flask(__name__)
@@ -11,7 +10,11 @@ nb_joueurs = 4  # Nombre maximum de joueurs
 
 @app.route('/')
 def index():
-    return render_template('connexion.html')
+    return render_template('index.html')
+
+@app.route('/jeu')
+def jeu():
+    return render_template('jeu.html')
 
 @socketio.on('connect')
 def handle_connect():
@@ -23,6 +26,7 @@ def handle_entree(nom_joueur):
     if len(noms_joueurs) < nb_joueurs:
         if nom_joueur not in noms_joueurs:
             noms_joueurs.append(nom_joueur)
+
             num_joueur = len(noms_joueurs)  # Le numéro du joueur commence à 1
 
             # Envoie les informations au joueur lui-même
