@@ -1,20 +1,21 @@
 #Client texte sous terminal, PHASE 1, projet Mot Le Plus Long
 
 #code serveur avec socket, connexion
+print("\033[1;94mJouons au Mot Le Plus Long !")
+#connexion pseudo mais c'est dans le code du serveur
 
-print("Jouons au Mot Le Plus Long !")
-print("En attente de joueurs...")
+print("\033[0;94mEn attente de joueurs...")
 
 #connexion d'autres joueurs (maximum 4)
 #quand les 4 joueurs sont connectés, la partie commence
 
 print("\n\nTout le monde est connecté. La partie peut commencer !")
-print("\n\nVoici les lettres :") #génération des lettres qui s'affichent (espacées et colorées)
-print("\nVotre mot : ")
+print("\n\n\033[1;95mVoici les lettres :") #génération des lettres qui s'affichent (espacées et colorées)
+print("\n\033[1;97mVotre mot : \033[0m")
 x = input()
-#VERIFIER QUE LES LETTRES SOIENT BIEN LES MEMES QUE CELLES PROPOSEES : VERIF A FAIRE ICI OU AUTRE FICHIER ?
+#VERIFIER QUE LES LETTRES SOIENT BIEN LES MEMES QUE CELLES PROPOSEES : VERIF A FAIRE ICI OU SERVEUR ?
 #if bonneslettres == False :
-#   print("\nAttention, il faut uniquement utiliser les lettres proposées.\n")
+#   print("\nAttention, il faut  uniquement utiliser les lettres proposées.\n")
 #else :
 print("\n\nVous avez trouvé : " + x + ", de longueur " + str(len(x)))
 
@@ -23,12 +24,12 @@ print("\n\nVous avez trouvé : " + x + ", de longueur " + str(len(x)))
 
 
 def rejouer():
-    print("Fin de partie. Voulez-vous rejouer ? [y/n]")
+    print("\n\033[1;91mFin de partie. Voulez-vous rejouer ? [y/n]")
     rep = input()
     if rep == "y" :
-        print("C'est parti !") #encore une partie
+        print("\033[0;94mC'est parti !\033[0m") #encore une partie
     elif rep == "n" :
-        print("Bonne journée !") #break
+        print("\033[0mBonne journée !") #break
     else :
         print("Mauvaise lettre, la demande n'est pas claire.")
         rejouer()
