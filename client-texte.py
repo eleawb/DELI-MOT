@@ -1,10 +1,10 @@
 #Client texte sous terminal, PHASE 1, projet Mot Le Plus Long
 
 #code serveur avec socket, connexion
-print("\033[1;94mJouons au Mot Le Plus Long !")
+print("\n\033[1;97mJouons au Mot Le Plus Long !")
 #connexion pseudo mais c'est dans le code du serveur
 
-print("\033[0;94mEn attente de joueurs...")
+print("\033[0;0mEn attente de joueurs...")
 
 #connexion d'autres joueurs (maximum 4)
 #quand les 4 joueurs sont connectés, la partie commence
@@ -27,7 +27,7 @@ def rejouer():
     print("\n\033[1;91mFin de partie. Voulez-vous rejouer ? [y/n]")
     rep = input()
     if rep == "y" :
-        print("\033[0;94mC'est parti !\033[0m") #encore une partie
+        print("\033[1;90mC'est parti !\033[0m") #encore une partie
     elif rep == "n" :
         print("\033[0mBonne journée !") #break
     else :
