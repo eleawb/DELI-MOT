@@ -4,12 +4,12 @@
 print("\n\033[1;97mJouons au Mot Le Plus Long !")
 #connexion pseudo mais c'est dans le code du serveur
 
-print("\033[0;0mEn attente de joueurs...")
+print("\033[1;90mEn attente de joueurs...")
 
 #connexion d'autres joueurs (maximum 4)
 #quand les 4 joueurs sont connectés, la partie commence
 
-print("\n\nTout le monde est connecté. La partie peut commencer !")
+print("\n\n\033[0;97mTout le monde est connecté. La partie peut commencer !")
 print("\n\n\033[1;95mVoici les lettres :") #génération des lettres qui s'affichent (espacées et colorées)
 print("\n\033[1;97mVotre mot : \033[0m")
 x = input()
