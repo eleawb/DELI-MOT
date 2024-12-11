@@ -1,6 +1,6 @@
 import random
 
-with open('listemotsfr.txt', 'r', encoding='utf-8') as file:
+with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
 
 lettres = ["a","a","a","a","a","a","a","a","a","b","b","c","c","d","d","d","e","e","e","e","e","e","e","e","e","e","e","e","e","e","e","f","f","g","g","h","h","i","i","i","i","i","i","i","i","j","k","l","l","l","l","l",
@@ -23,10 +23,6 @@ def lettredansmot(l2,m):
                 else:
                     i+=1
     return True
-    
-        
-        
-
 
 
 
