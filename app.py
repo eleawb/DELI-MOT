@@ -43,6 +43,10 @@ def tirernlettre(n):
 #ici nous obtenons une liste de 6 lettres aléatoires
 lettres_globales = tirernlettre(6)
 
+
+
+
+
 @app.route('/letters', methods=['GET'])
 def get_letters():
     return jsonify({"letters": lettres_globales})
