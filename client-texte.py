@@ -35,6 +35,8 @@ entrer_dans_la_partie(nom_du_joueur)
 def entree(nom_joueur):
     print(f"{nom_joueur} est dans la partie.")
 
+
+
 print("\033[1;90mEn attente de joueurs...")
 
 # Attente de la déconnexion
