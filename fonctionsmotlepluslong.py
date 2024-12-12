@@ -1,36 +1,42 @@
 import random
 
+#creer une liste contenant tout les mots dans listemotsfr.txt
 with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
 
+#liste des lettre et leur probabilite d'etre tiree
 lettres = ["A","A","A","A","A","A","A","A","A","B","B","C","C","D","D","D","E","E","E","E","E","E","E","E","E","E","E","E","E",
 "E","E","F","F","G","G","H","H","I","I","I","I","I","I","I","I","J","K","L","L","L","L","L","M","M","M","N","N","N","N","N","N",
 "O","O","O","O","O","O","P","P","Q","R","R","R","R","R","R","S","S","S","S","S","S","T","T","T","T","T","T","U","U","U","U","U",
 "U","V","V","X","Y","Z","Z"
 ]
 
+#tire une lettre aleatoire dans lettres
 def genealea():
     return lettres[random.randint(0, len(lettres))] 
 
-
+#tire une consonne aleatoire dans lettres
 def genealeaconsonne():
     a = lettres[random.randint(0, len(lettres))] 
     while not (a in ["B", "C", "D", "F", "G", "H", "J", "K", "L", "M", "N", "P", "Q", "R", "S", "T", "V", "W", "X", "Z"]):
         a= lettres[random.randint(0, len(lettres))] 
     return a 
 
+#tire une voyelle aleatoire dans lettres
 def genealeavoyelle():
     a = lettres[random.randint(0, len(lettres))] 
     while not (a in ["A", "E", "I", "O", "U","Y"]):
         a = lettres[random.randint(0, len(lettres))] 
     return a 
 
+#tire une liste de n lettre aleatoire
 def tirernlettre(n):
     l = []
     for i in range(n):
         l+=genealea()
     return l
 
+#verifie si les lettre du mot m sont contenu dans la liste de lettres l2
 def lettredansmot(l2,m):
     for v in m:
         if not (v in l2):
@@ -45,7 +51,7 @@ def lettredansmot(l2,m):
                     i+=1
     return True
 
-
+#retourne le mot optimal selon la liste de lettre l et contenu dans limots
 def motopti(l):
     res=""
     i = 0
@@ -57,7 +63,7 @@ def motopti(l):
         i+=1
     return res
 
-
+#retourne le nombre de point que reprsente le mots m
 def ptsdansmots(m):
     pts=0
     for v in m:
@@ -67,6 +73,7 @@ def ptsdansmots(m):
             pts+=3
     return pts
 
+#retourne le mot qui represente le plus de points selon la liste de lettre l et contenu dans limots
 def motplusdepts(l):
     pts=0
     res=""
@@ -83,18 +90,19 @@ def motplusdepts(l):
     return res
 
 
-
+#initialiser une liste [""] de longueur n joueurs pour recuperer les propositions de chaque joueur
+#donee la liste du ou (si égalité) des mots les plus optimaux parmi une liste de mots selon une liste de lettres
 def motoptigagnant(l,ll):
     res = []
     mg=""
     njg=-1
     for i,m in enumerate(l):
         copiell=list(ll)
-        if not (lettredansmot(copiell,m)) or not (m in limots):           #initialiser une liste [""] de longueur n joueurs
-            l[i]=""                             #si le mot du joueur i n'est pas formé uniquement des lettres de tirées il est remplacé par ""
+        if not (lettredansmot(copiell,m)) or not (m in limots): #si le mot du joueur i n'est pas formé uniquement des lettres de tirées il est remplacé par "" ou n'est pas dans le dictionnaire limots
+            l[i]=""                             
     for j in range(len(l)):
         if len(l[j])>len(mg):
-            mg=l[j]
+            mg=l[j]             #trouve le ou les mots optimaux dans la liste et les renvois
             njg=j
             res = [mg]
         elif len(l[j])==len(mg):
@@ -103,11 +111,10 @@ def motoptigagnant(l,ll):
 
 
 
-"""
 a = tirernlettre(3)
 print(a)
 
 print("mot opti : ", motopti(a))
 print("mot plus de pts", motplusdepts(a))
 print(motoptigagnant(["CHATTE","CHASTE","BOULE", "CHAUSSETTE"], ["C","H","A","U","S","S","E","T","T","E"]))
-"""
+

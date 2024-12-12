@@ -5,20 +5,6 @@ import socketio
 # Créer une instance de client SocketIO
 sio = socketio.Client()
 
-# Fonction qui gère la connexion au serveur
-@sio.event
-def connect():
-    print("\n\033[1;0mConnexion au serveur réussie.")
-
-# Fonction qui gère la déconnexion du serveur
-@sio.event
-def disconnect():
-    print("Déconnexion du serveur.")
-
-
-# Fonction pour gérer l'entrée d'un joueur
-def entrer_dans_la_partie(nom_joueur):
-    sio.emit('entree', nom_joueur)
 
 # Connexion au serveur Flask
 sio.connect('http://localhost:8888')
