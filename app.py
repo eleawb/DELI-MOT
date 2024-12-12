@@ -29,6 +29,10 @@ lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C",
         "P", "P", "Q", "R", "R", "R", "R", "S", "S", "S", "S", "S", "S", "T", "T", "T", "T", "T", "U", "U", "U", "U", "U", "V",
         "V", "X", "Y", "Z", "Z"]
 
+
+def genealea():
+    return lettres[random.randint(0, len(lettres))] 
+
 #fonction permettant de tirer une liste de n lettre aléatoire
 def tirernlettre(n):
     l = []
