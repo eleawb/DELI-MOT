@@ -99,8 +99,7 @@ def handle_entree(nom_joueur):
 
             num_joueur = len(noms_joueurs)  # Le numéro du joueur commence à 1
 
-            # Envoie les informations au joueur lui-même
-            emit('entree', {'nomJoueur': nom_joueur, 'numJoueur': num_joueur, 'nomsJoueurs': noms_joueurs})
+            
 
             # Prévenir les autres joueurs
             if len(noms_joueurs) > 1:
@@ -111,7 +110,7 @@ def handle_entree(nom_joueur):
                 emit('partiePrête', broadcast=True)
             
             # Affichage dans le terminal
-            print(f"{nom_joueur} est entré dans la partie")
+            print(f"{nom_joueur} est entré(e) dans la partie")
 
             # Mise à jour de l'affichage des statuts
             emit('majJoueurs', [{'nom': nom, 'numJoueur': i + 1} for i, nom in enumerate(noms_joueurs)], broadcast=True)
