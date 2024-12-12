@@ -51,10 +51,8 @@ def motopti(l):
     i = 0
     while i<(len(limots)-1):
         if len(limots[i])>len(res) and len(limots[i])<=len(l):
-            l2 = []
-            for v in l:
-                l2.append(v)
-            if lettredansmot(l2,limots[i]):
+            copiel=list(l)
+            if lettredansmot(copiel,limots[i]):
                 res=limots[i]
         i+=1
     return res
@@ -75,10 +73,8 @@ def motplusdepts(l):
     i = 0
     while i<(len(limots)-1):
         if len(limots[i])<=len(l):
-            l2 = []
-            for v in l:
-                l2.append(v)
-            if lettredansmot(l2,limots[i]):
+            copiel=list(l)
+            if lettredansmot(copiel,limots[i]):
                 a = ptsdansmots(limots[i])
                 if a>pts:
                     res=limots[i]
@@ -93,24 +89,25 @@ def motoptigagnant(l,ll):
     mg=""
     njg=-1
     for i,m in enumerate(l):
-        if not (lettredansmot(ll,m)) or not (m in limots):           #initialiser une liste [""] de longueur n joueurs
+        copiell=list(ll)
+        if not (lettredansmot(copiell,m)) or not (m in limots):           #initialiser une liste [""] de longueur n joueurs
             l[i]=""                             #si le mot du joueur i n'est pas formé uniquement des lettres de tirées il est remplacé par ""
-    for j in range(len(l)-1):
+    for j in range(len(l)):
         if len(l[j])>len(mg):
             mg=l[j]
             njg=j
-        """if len(l[j])==len(mg):
-            mg=l[j]
-            njg=j"""
-    return res          #AAAAAAAAAAAAAAAAAAAAAAAA FIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIIRRRRRRRRRRRRRRRRRRR
+            res = [mg]
+        elif len(l[j])==len(mg):
+            res.append(l[j])
+    return res          
 
 
 
-
-
+"""
 a = tirernlettre(3)
 print(a)
 
 print("mot opti : ", motopti(a))
 print("mot plus de pts", motplusdepts(a))
-print(motoptigagnant(["HTAUSS", "BOULE", "BOULE", "BOULE"], ["C","H","A","U","S","S","E","T","T","E"]))
+print(motoptigagnant(["CHATTE","CHASTE","BOULE", "CHAUSSETTE"], ["C","H","A","U","S","S","E","T","T","E"]))
+"""
