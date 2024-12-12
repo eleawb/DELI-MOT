@@ -22,17 +22,22 @@ def jeu():
 with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
 
-# On genere la liste aléatoire de lettres 
-def generer_liste_lettres_aleatoires():
-    lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C", "D", "D", "D", "E", "E", "E", "E", "E",
-               "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "F", "F", "G", "G", "H", "H", "I", "I", "I", "I",
-               "I", "I", "I", "I", "J", "K", "L", "L", "L", "L", "L", "M", "M", "M", "N", "N", "N", "N", "N", "O", "O", "O", "O", "O",
-               "P", "P", "Q", "R", "R", "R", "R", "S", "S", "S", "S", "S", "S", "T", "T", "T", "T", "T", "U", "U", "U", "U", "U", "V",
-               "V", "X", "Y", "Z", "Z"]
-    nb_lettres = random.randint(5, 10)  #entre 5 et 10 lettres parce que c'est mieux comme ça
-    return random.sample(lettres, nb_lettres)  # on les retourne 
+#liste des lettres, occurence de chaque lettre en fonction de leur probabilité d'^etre tirée
+lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C", "D", "D", "D", "E", "E", "E", "E", "E",
+        "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "F", "F", "G", "G", "H", "H", "I", "I", "I", "I",
+        "I", "I", "I", "I", "J", "K", "L", "L", "L", "L", "L", "M", "M", "M", "N", "N", "N", "N", "N", "O", "O", "O", "O", "O",
+        "P", "P", "Q", "R", "R", "R", "R", "S", "S", "S", "S", "S", "S", "T", "T", "T", "T", "T", "U", "U", "U", "U", "U", "V",
+        "V", "X", "Y", "Z", "Z"]
 
-lettres_globales = generer_liste_lettres_aleatoires()
+#fonction permettant de tirer une liste de n lettre aléatoire
+def tirernlettre(n):
+    l = []
+    for i in range(n):
+        l+=genealea()
+    return l
+
+#ici nous obtenons une liste de 6 lettres aléatoires
+lettres_globales = tirernlettre(6)
 
 @app.route('/letters', methods=['GET'])
 def get_letters():
