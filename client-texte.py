@@ -1,3 +1,43 @@
+import socketio
+
+# Créer une instance de client SocketIO
+sio = socketio.Client()
+
+# Fonction qui gère la connexion au serveur
+@sio.event
+def connect():
+    print("Connexion au serveur réussie.")
+
+# Fonction qui gère la déconnexion du serveur
+@sio.event
+def disconnect():
+    print("Déconnexion du serveur.")
+
+# Fonction qui gère la réponse du serveur quand un joueur entre dans la partie
+@sio.event
+def entree(nom_joueur):
+    print(f"{nom_joueur} est dans la partie.")
+
+# Fonction pour gérer l'entrée d'un joueur
+def entrer_dans_la_partie(nom_joueur):
+    sio.emit('entree', nom_joueur)
+
+# Connexion au serveur Flask
+sio.connect('http://localhost:8888')
+
+# Exemple d'entrée dans la partie
+nom_du_joueur = input("Entrez votre nom de joueur: ")
+entrer_dans_la_partie(nom_du_joueur)
+
+# Exemple d'envoi d'un mot
+mot = input("Entrez un mot à envoyer: ")
+envoyer_mot(mot)
+
+# Attente de la déconnexion
+sio.wait()
+
+
+
 #Client texte sous terminal, PHASE 1, projet Mot Le Plus Long
 
 
