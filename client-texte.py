@@ -1,5 +1,7 @@
 #Client texte sous terminal, PHASE 1, projet Mot Le Plus Long
 
+
+
 #code serveur avec socket, connexion
 print("\n\033[1;97mJouons au Mot Le Plus Long !")
 #connexion pseudo mais c'est dans le code du serveur
