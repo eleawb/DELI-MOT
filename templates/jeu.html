@@ -100,7 +100,7 @@
     // Récupère les lettres depuis le serveur
     async function fetchLetters() {
       try {
-        const response = await fetch("http://localhost:8000/letters");
+        const response = await fetch("/letters");
         if (!response.ok) throw new Error("Erreur lors de la récupération des lettres");
         const data = await response.json();
         letters = data.letters.map(letter => letter.toUpperCase()); // majuscules
@@ -209,7 +209,7 @@
 
         // Envoi du mot au serveur via une requête POST
         try {
-            const response = await fetch("http://localhost:8000/submitWord", {
+            const response = await fetch("/submitWord", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -227,6 +227,14 @@
 
         // Affiche le mot créé dans les résultats
         resultatsDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
+
+        // Récupère le mot optimal et l'affiche également
+        const motOptimalResponse = await fetch("/motOpti");
+        if (!motOptimalResponse.ok) throw new Error("Erreur lors de la récupération du mot optimal");
+        const motOptimalData = await motOptimalResponse.json();
+        resultatsDiv.innerHTML += `<p>Mot Optimal : ${motOptimalData.motOpti}</p>`;
+        
+
     }
 
 
@@ -234,6 +242,7 @@
 
     submitButton.addEventListener("click", envoi);
     fetchLetters();
+    
   </script>
 </body>
 </html>
