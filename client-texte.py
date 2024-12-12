@@ -29,9 +29,6 @@ sio.connect('http://localhost:8888')
 nom_du_joueur = input("Entrez votre nom de joueur: ")
 entrer_dans_la_partie(nom_du_joueur)
 
-# Exemple d'envoi d'un mot
-mot = input("Entrez un mot à envoyer: ")
-envoyer_mot(mot)
 
 # Attente de la déconnexion
 sio.wait()
