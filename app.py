@@ -5,6 +5,16 @@ import random
 app = Flask(__name__)
 socketio = SocketIO(app)
 
+
+#client texte
+
+
+
+
+
+
+#client graphique
+
 noms_joueurs = []
 nb_joueurs = 4  # Nombre maximum de joueurs (jpense que pour la phase 2 yaura pas de nb de joueurs
 # max et que c'est juste le joueur numero 1 qui decide quand commencer la partie, comme dans tusmo !)
@@ -16,6 +26,7 @@ def index():
 @app.route('/jeu')
 def jeu():
     return render_template('jeu.html')
+
 
 #Partie pour gerer le jeu
 
@@ -93,9 +104,6 @@ def handle_entree(nom_joueur):
             noms_joueurs.append(nom_joueur)
 
             num_joueur = len(noms_joueurs)  # Le numéro du joueur commence à 1
-
-            # Envoie les informations au joueur lui-même
-            emit('entree', {'nomJoueur': nom_joueur, 'numJoueur': num_joueur, 'nomsJoueurs': noms_joueurs})
 
             # Prévenir les autres joueurs
             if len(noms_joueurs) > 1:
