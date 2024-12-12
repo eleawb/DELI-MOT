@@ -13,7 +13,7 @@
         <button type="button" onclick="entrerDansLaPartie()" id="entrer" class="mt-3">Rejoindre</button>
         <h6 class="mt-5">Joueurs :</h6>
         <ul id="playerList"></ul>
-        <p id="statuts">En attente d'autres joueurs...</p>
+        <p id="statuts"></p>
     </div>
 
     <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
@@ -25,21 +25,36 @@
 
         socket.on('majJoueurs', data => {
             updatePlayerList(data.map(player => player.nom));
+            updateStatuts(data.map(player => player.nom));
         });
+
 
         function entrerDansLaPartie() {
             nomJoueur = document.getElementById('nom').value;  // Changer 'pseudo' à 'nom'
             if (nomJoueur) {
-                  socket.emit('nom', nomJoueur); // Émet le nom pour le stocker sur le serveur
-                  socket.emit('entree', nomJoueur);
+                socket.emit('nom', nomJoueur); // Émet le nom pour le stocker sur le serveur
+                socket.emit('entree', nomJoueur);
             }
-         }
+        }
+
+        function updateStatuts(nomsJoueurs) {
+            if (nomsJoueurs.length > 0) {
+                document.getElementById('statuts').textContent = `En attente d'autres joueurs pour commencer la partie...(${nomsJoueurs.length}/4)`;
+            }
+        }
+
+
 
         socket.on('entree', data => {
             numJoueur = data.numJoueur; // Récupération du numéro de joueur
-            console.log(`Vous avez rejoint la partie, ${data.nomJoueur} (Numéro: ${numJoueur})`);
+            console.log(`Vous avez rejoint la partie, ${data.nomJoueur}`);
             updatePlayerList(data.nomsJoueurs);
+
+            // Désactiver l'input de pseudo après avoir rejoint la partie
+            document.getElementById('nom').disabled = true;
+            document.getElementById('entrer').disabled = true;
         });
+
 
         socket.on('entreeAutreJoueur', data => {
             console.log(`${data.nomJoueur} a rejoint la partie`);
@@ -49,6 +64,12 @@
         socket.on('sortieJoueur', data => {
             console.log(`${data.nomJoueur} a quitté la partie`);
             updatePlayerList(data.nomsJoueurs);
+
+            // Réactiver l'input de pseudo si la partie n'est pas encore complète
+            if (data.nomsJoueurs.length < 4) {
+                document.getElementById('nom').disabled = false;
+                document.getElementById('entrer').disabled = false;
+            }
         });
 
         socket.on('partiePleine', data => {
@@ -60,7 +81,6 @@
         });
 
         socket.on('partiePrête', data => {
-            alert(data.message);  // Affiche le message de la partie prête
             window.location.href = '/jeu';  // Redirige vers la page de jeu
         });
 

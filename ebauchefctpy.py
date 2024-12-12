@@ -46,7 +46,6 @@ def lettredansmot(l2,m):
     return True
 
 
-
 def motopti(l):
     res=""
     i = 0

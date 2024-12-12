@@ -1,0 +1,139 @@
+from flask import Flask, render_template, jsonify, request
+from flask_socketio import SocketIO, emit
+import random
+
+app = Flask(__name__)
+socketio = SocketIO(app)
+
+noms_joueurs = []
+nb_joueurs = 4  # Nombre maximum de joueurs (jpense que pour la phase 2 yaura pas de nb de joueurs
+# max et que c'est juste le joueur numero 1 qui decide quand commencer la partie, comme dans tusmo !)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/jeu')
+def jeu():
+    return render_template('jeu.html')
+
+#Partie pour gerer le jeu
+
+with open('listemotfr.txt', 'r', encoding='utf-8') as file:
+    limots = [line.strip() for line in file]
+
+# On genere la liste aléatoire de lettres 
+def generer_liste_lettres_aleatoires():
+    lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C", "D", "D", "D", "E", "E", "E", "E", "E",
+               "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "F", "F", "G", "G", "H", "H", "I", "I", "I", "I",
+               "I", "I", "I", "I", "J", "K", "L", "L", "L", "L", "L", "M", "M", "M", "N", "N", "N", "N", "N", "O", "O", "O", "O", "O",
+               "P", "P", "Q", "R", "R", "R", "R", "S", "S", "S", "S", "S", "S", "T", "T", "T", "T", "T", "U", "U", "U", "U", "U", "V",
+               "V", "X", "Y", "Z", "Z"]
+    nb_lettres = random.randint(5, 10)  #entre 5 et 10 lettres parce que c'est mieux comme ça
+    return random.sample(lettres, nb_lettres)  # on les retourne 
+
+lettres_globales = generer_liste_lettres_aleatoires()
+
+@app.route('/letters', methods=['GET'])
+def get_letters():
+    return jsonify({"letters": lettres_globales})
+
+# Route pour recevoir le mot généré par le client
+@app.route('/submitWord', methods=['POST'])
+def submit_word():
+    mot = request.json.get('word')
+    print(f"Mot reçu : {mot}")
+    return jsonify({"message": "Mot reçu avec succès"})
+
+#ici j'ai pu utiliser les algo de Kelian donc plus besoin de son ebauche de serveur (merci) je l'enleve du gitlab mais jle garde dans mon pc on sait jamais
+
+def lettredansmot(lettres_globales,m):
+    for v in m:
+        if not (v in lettres_globales):
+            return False
+        else:
+            i=0
+            while i<(len(lettres_globales)):
+                if lettres_globales[i]==v:
+                    del lettres_globales[i]
+                    i=len(lettres_globales)
+                else:
+                    i+=1
+    return True
+
+@app.route('/motOpti', methods=['GET'])
+def motopti():
+    res = ""
+    i = 0
+    while i < (len(limots) - 1):
+        if len(limots[i]) > len(res) and len(limots[i]) <= len(lettres_globales):
+            l2 = []
+            for v in lettres_globales:
+                l2.append(v)
+            if lettredansmot(l2, limots[i]):
+                res = limots[i]
+        i += 1
+    return jsonify({"motOpti": res}) #pour le retourner au client
+
+
+
+#Partie pour gerer la page de connection
+
+@socketio.on('connect')
+def handle_connect():
+    # Envoie la liste actuelle des joueurs au nouveau client
+    emit('majJoueurs', [{'nom': nom, 'numJoueur': i + 1} for i, nom in enumerate(noms_joueurs)])
+    emit('letters', {"letters": lettres_globales})
+
+@socketio.on('entree')
+def handle_entree(nom_joueur):
+    if len(noms_joueurs) < nb_joueurs:
+
+        if nom_joueur not in noms_joueurs:
+            noms_joueurs.append(nom_joueur)
+
+            num_joueur = len(noms_joueurs)  # Le numéro du joueur commence à 1
+
+            # Envoie les informations au joueur lui-même
+            emit('entree', {'nomJoueur': nom_joueur, 'numJoueur': num_joueur, 'nomsJoueurs': noms_joueurs})
+
+            # Prévenir les autres joueurs
+            if len(noms_joueurs) > 1:
+                emit('entreeAutreJoueur', {'nomJoueur': nom_joueur, 'nomsJoueurs': noms_joueurs}, broadcast=True)
+
+            # Si le nombre maximum de joueurs est atteint
+            if len(noms_joueurs) == nb_joueurs:
+                emit('partiePrête', broadcast=True)
+            
+            # Affichage dans le terminal
+            print(f"{nom_joueur} est entré dans la partie")
+
+            # Mise à jour de l'affichage des statuts
+            emit('majJoueurs', [{'nom': nom, 'numJoueur': i + 1} for i, nom in enumerate(noms_joueurs)], broadcast=True)
+        else:
+            emit('nomDejaUtilisé', {'message': "Ce nom est déjà utilisé."})
+    else:
+        emit('partiePleine', {'message': "La partie est déjà pleine. Vous ne pouvez pas entrer."})
+
+
+#cette partie a retravailler pitié j'arrive pas a la rendre fonctionnel !! je vous lègue cette tache dsl, quand qlq quitte la page ca l'enleve pas de la liste des joueurs ??
+
+@socketio.on('disconnect')
+def handle_disconnect():
+    nom_joueur = request.sid  # Utilise l'identifiant de la session Socket.IO comme nom du joueur
+    if nom_joueur in noms_joueurs:
+        noms_joueurs.remove(nom_joueur)
+
+        # Mise à jour des numéros de joueurs pour ceux qui restent
+        emit('majJoueurs', [{'nom': nom, 'numJoueur': i + 1} for i, nom in enumerate(noms_joueurs)], broadcast=True)
+
+        # Prévenir tous les joueurs que quelqu'un a quitté
+        emit('sortieJoueur', {'nomJoueur': nom_joueur, 'nomsJoueurs': noms_joueurs}, broadcast=True)
+
+
+
+
+
+
+if __name__ == '__main__':
+    socketio.run(app, host='0.0.0.0', port=8888)
