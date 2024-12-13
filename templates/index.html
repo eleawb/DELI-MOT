@@ -34,12 +34,19 @@
             if (nomJoueur) {
                 socket.emit('nom', nomJoueur); // Émet le nom pour le stocker sur le serveur
                 socket.emit('entree', nomJoueur);
+
+                 // Désactivation de l'input et du bouton après avoir cliqué sur "Rejoindre"
+                document.getElementById('nom').disabled = true;
+                document.getElementById('entrer').disabled = true;
             }
         }
 
         function updateStatuts(nomsJoueurs) {
-            if (nomsJoueurs.length > 0) {
-                document.getElementById('statuts').textContent = `En attente d'autres joueurs pour commencer la partie...(${nomsJoueurs.length}/4)`;
+            const statutsElement = document.getElementById('statuts');
+            if (nomsJoueurs.length === 4) {
+                statutsElement.textContent = "Partie pleine, vous ne pouvez pas la rejoindre ! Désolé :/ "; // Affiche "Partie pleine" lorsque 4 joueurs sont connectés
+            } else if (nomsJoueurs.length > 0) {
+                statutsElement.textContent = `En attente d'autres joueurs pour commencer la partie... (${nomsJoueurs.length}/4)`; // Affiche le message habituel avec le nombre de joueurs
             }
         }
 
@@ -51,10 +58,6 @@
             numJoueur = data.numJoueur; // Récupération du numéro de joueur
             console.log(`Vous avez rejoint la partie, ${data.nomJoueur}`);
             updatePlayerList(data.nomsJoueurs);
-
-            // Désactiver l'input de pseudo après avoir rejoint la partie
-            document.getElementById('nom').disabled = true;
-            document.getElementById('entrer').disabled = true;
         });
 
 
@@ -80,6 +83,9 @@
 
         socket.on('nomDejaUtilisé', data => {
             alert(data.message);
+            // Réactive l'input et le bouton après l'alerte
+            document.getElementById('nom').disabled = false;
+            document.getElementById('entrer').disabled = false;
         });
 
         socket.on('partiePrête', data => {
