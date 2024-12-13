@@ -36,15 +36,16 @@ def tirernlettre(n):
 
 #verifie si les lettre du mot m sont contenu dans la liste de lettres l2
 def lettredansmot(l2,m):
+    l2_copie = l2[:]
     for v in m.upper():
-        if not (v in l2):
+        if not (v in l2_copie):
             return False
         else:
             i=0
-            while i<(len(l2)):
-                if l2[i]==v:
-                    del l2[i]
-                    i=len(l2)
+            while i<(len(l2_copie)):
+                if l2_copie[i]==v:
+                    del l2_copie[i]
+                    i=len(l2_copie)
                 else:
                     i+=1
     return True
@@ -101,6 +102,7 @@ def jeu():
 
 
     bestword = motopti(liste_lettres)
+    
 
     if len(x)==len(bestword):
         print("Bravo, Vous avez trouvé le mot optimal !")
