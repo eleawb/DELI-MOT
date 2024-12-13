@@ -13,7 +13,7 @@ lettres = ["A","A","A","A","A","A","A","A","A","B","B","C","C","D","D","D","E","
 
 #tire une lettre aleatoire dans lettres
 def genealea():
-    return lettres[random.randint(0, len(lettres))] 
+    return lettres[random.randint(0, len(lettres)-1)] 
 
 #tire une consonne aleatoire dans lettres
 def genealeaconsonne():
