@@ -130,13 +130,3 @@ def changementdelangue(langue):
         with open('listemotfr.txt', 'r', encoding='utf-8') as file:
             limots = [line.strip() for line in file]
 
-
-changementdelangue("francais")
-print(limots)
-a = tirernlettre(8)
-print(a)
-print(lettredansmot(["C","H","I","E","N","E"], "CHIENNE"))
-print("mot opti : ", motopti(a))
-print("mot plus de pts : ", motplusdepts(a))
-print(motoptigagnant(["CHAT", "chaste", "CHATTE", "chaussetete"], ["C","H","A","U","S","S","E","T","T","E"]))
-print("mot opti : ", motopti(['E', 'E', 'S', 'A', 'H', 'L', 'U', 'E']))
