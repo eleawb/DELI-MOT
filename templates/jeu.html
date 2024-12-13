@@ -222,7 +222,14 @@
             if (data && data.error) {
                 alert(data.error);  // Affiche l'erreur retournée par le serveur
             } else {
-                alert("Une erreur est survenue lors de l'envoi du mot.");
+                 // Affiche le mot créé dans les résultats
+                resultatsDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
+
+                // Récupère le mot optimal et l'affiche également
+                const motOptimalResponse = await fetch("/motOpti");
+                if (!motOptimalResponse.ok) throw new Error("Erreur lors de la récupération du mot optimal");
+                  const motOptimalData = await motOptimalResponse.json();
+                  resultatsDiv.innerHTML += `<p>Mot Optimal : ${motOptimalData.motOpti}</p>`;
             }
           }
 
@@ -231,14 +238,7 @@
             alert(`Erreur : ${error.message}`);
         }
 
-        // Affiche le mot créé dans les résultats
-        resultatsDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
-
-        // Récupère le mot optimal et l'affiche également
-        const motOptimalResponse = await fetch("/motOpti");
-        if (!motOptimalResponse.ok) throw new Error("Erreur lors de la récupération du mot optimal");
-        const motOptimalData = await motOptimalResponse.json();
-        resultatsDiv.innerHTML += `<p>Mot Optimal : ${motOptimalData.motOpti}</p>`;
+       
         
 
     }
