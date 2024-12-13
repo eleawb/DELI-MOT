@@ -13,7 +13,7 @@ lettres = ["A","A","A","A","A","A","A","A","A","B","B","C","C","D","D","D","E","
 
 #tire une lettre aleatoire dans lettres
 def genealea():
-    return lettres[random.randint(0, len(lettres))] 
+    return lettres[random.randint(0, len(lettres)-1)] 
 
 #tire une consonne aleatoire dans lettres
 def genealeaconsonne():
@@ -139,4 +139,4 @@ print(lettredansmot(["C","H","I","E","N","E"], "CHIENNE"))
 print("mot opti : ", motopti(a))
 print("mot plus de pts : ", motplusdepts(a))
 print(motoptigagnant(["CHAT", "chaste", "CHATTE", "chaussetete"], ["C","H","A","U","S","S","E","T","T","E"]))
-print("mot opti : ", motopti(["Z","R","U","U","B","V","Y","M"]))
+print("mot opti : ", motopti(['E', 'E', 'S', 'A', 'H', 'L', 'U', 'E']))
