@@ -34,11 +34,13 @@ def tirernlettre(n):
     l = []
     for i in range(n):
         l+=genealea()
+    if motopti(l)=="":
+        return tirernlettre(n)
     return l
 
 #verifie si les lettre du mot m sont contenu dans la liste de lettres l2
 def lettredansmot(l2,m):
-    for v in m:
+    for v in m.upper():
         if not (v in l2):
             return False
         else:
@@ -59,14 +61,14 @@ def motopti(l):
         if len(limots[i])>len(res) and len(limots[i])<=len(l):
             copiel=list(l)
             if lettredansmot(copiel,limots[i]):
-                res=limots[i]
+                res=limots[i].upper()
         i+=1
     return res
 
 #retourne le nombre de point que reprsente le mots m
 def ptsdansmots(m):
     pts=0
-    for v in m:
+    for v in m.upper():
         if v in ["A", "E", "I", "O", "U","Y"]:
             pts+=5
         else:
@@ -84,7 +86,7 @@ def motplusdepts(l):
             if lettredansmot(copiel,limots[i]):
                 a = ptsdansmots(limots[i])
                 if a>pts:
-                    res=limots[i]
+                    res=limots[i].upper()
                     pts=a
         i+=1
     return res
@@ -98,23 +100,37 @@ def motoptigagnant(l,ll):
     njg=-1
     for i,m in enumerate(l):
         copiell=list(ll)
-        if not (lettredansmot(copiell,m)) or not (m in limots): #si le mot du joueur i n'est pas formé uniquement des lettres de tirées il est remplacé par "" ou n'est pas dans le dictionnaire limots
+        if not (lettredansmot(copiell,m)) or not ((m.upper() in limots) or (m.lower() in limots)): #si le mot du joueur i n'est pas formé uniquement des lettres de tirées il est remplacé par "" ou n'est pas dans le dictionnaire limots
             l[i]=""                             
     for j in range(len(l)):
         if len(l[j])>len(mg):
             mg=l[j]             #trouve le ou les mots optimaux dans la liste et les renvois
             njg=j
-            res = [mg]
+            res = [mg.upper()]
         elif len(l[j])==len(mg):
-            res.append(l[j])
+            res.append(l[j].upper())
     return res          
 
 
+def changementdelangue(langue):
+    global limots
+    if langue=="anglais":
+        with open('listemotsanglais.txt', 'r', encoding='utf-8') as file:
+            limots = [line.strip() for line in file]
+    elif langue=="espagnol":
+        with open('listemotsespagnols.txt', 'r', encoding='utf-8') as file:
+            limots = [line.strip() for line in file]
+    elif langue=="francais":
+        with open('listemotfr.txt', 'r', encoding='utf-8') as file:
+            limots = [line.strip() for line in file]
 
+
+changementdelangue("francais")
+print(limots)
 a = tirernlettre(3)
 print(a)
-
+print(lettredansmot(["C","H","I","E","N","E"], "CHIENNE"))
 print("mot opti : ", motopti(a))
-print("mot plus de pts", motplusdepts(a))
-print(motoptigagnant(["CHATTE","CHASTE","BOULE", "CHAUSSETTE"], ["C","H","A","U","S","S","E","T","T","E"]))
+print("mot plus de pts : ", motplusdepts(a))
+print(motoptigagnant(["CHAT", "chaste", "CHATTE", "chaussetete"], ["C","H","A","U","S","S","E","T","T","E"]))
 
