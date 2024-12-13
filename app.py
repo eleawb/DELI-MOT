@@ -41,7 +41,7 @@ def jeu2():
 with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
 
-#liste des lettres, occurence de chaque lettre en fonction de leur probabilité d'^etre tirée
+#liste des lettres, occurrence de chaque lettre en fonction de leur probabilité d'^etre tirée
 lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C", "D", "D", "D", "E", "E", "E", "E", "E",
         "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "F", "F", "G", "G", "H", "H", "I", "I", "I", "I",
         "I", "I", "I", "I", "J", "K", "L", "L", "L", "L", "L", "M", "M", "M", "N", "N", "N", "N", "N", "O", "O", "O", "O", "O",
@@ -78,9 +78,8 @@ def submit_word():
     with open('listemotfr.txt', 'r', encoding='utf-8') as file:
         mots = file.read().splitlines()
         if mot not in mots :
-            print(f"Mot '{mot}' non trouvé dans le dictionnaire.") #s'affiche dans terminal qui a lancé le serveur
-            # A FAIRE PAREIL POUR CLIENT TEXTE!!!!!!!!!!!
-            return jsonify({"error" :f"Attention, {mot} n'est pas dans le dictionnaire."}), 400 #code erreur
+            print(f"Mot '{mot}' non trouvé dans le dictionnaire.")
+            return jsonify({"error" :f"Attention, {mot} n'est pas dans le dictionnaire."}), 400 #code erreur html
         else :
             print(f"Mot reçu : {mot}")
             return jsonify({"message": "Mot reçu avec succès"}), 200
@@ -119,7 +118,7 @@ def motopti():
 
 
 
-#Partie pour gerer la page de connection
+#Partie pour gerer la page de connexion
 
 @socketio.on('connect')
 def handle_connect():
