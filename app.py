@@ -54,6 +54,7 @@ def tirernlettre(n):
 #ici nous obtenons une liste de 8 lettres aléatoires
 lettres_globales = tirernlettre(8)
 
+
 @app.route('/letters', methods=['GET'])
 def get_letters():
     return jsonify({"letters": lettres_globales})
@@ -62,8 +63,18 @@ def get_letters():
 @app.route('/submitWord', methods=['POST'])
 def submit_word():
     mot = request.json.get('word')
-    print(f"Mot reçu : {mot}")
-    return jsonify({"message": "Mot reçu avec succès"})
+    #vérification de l'existence du mot dans le dico
+    with open('listemotfr.txt', 'r', encoding='utf-8') as file:
+        mots = file.read().splitlines()
+        if mot not in mots :
+            print(f"Mot '{mot}' non trouvé dans le dictionnaire.") #s'affiche dans terminal qui a lancé le serveur
+            # A FAIRE PAREIL POUR CLIENT TEXTE!!!!!!!!!!!
+            return jsonify({"error" :f"Attention, {mot} n'est pas dans le dictionnaire."}), 400 #code erreur
+        else :
+            print(f"Mot reçu : {mot}")
+            return jsonify({"message": "Mot reçu avec succès"}), 200
+
+
 
 #ici j'ai pu utiliser les algo de Kelian donc plus besoin de son ebauche de serveur (merci) je l'enleve du gitlab mais jle garde dans mon pc on sait jamais
 
