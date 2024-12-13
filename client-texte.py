@@ -24,17 +24,19 @@ lettres = ["A","A","A","A","A","A","A","A","A","B","B","C","C","D","D","D","E","
 def genealea():
     return lettres[random.randint(0, len(lettres) - 1)] 
 
-#tire une liste de n lettre aleatoire
+#tire une liste de n lettre aleatoire permettant de creer au moins un mot present dans le dictionnaire
 def tirernlettre(n):
     l = []
     for i in range(n):
         l+=genealea()
+    if motopti(l)=="":
+        return tirernlettre(n)
     return l
 
 
 #verifie si les lettre du mot m sont contenu dans la liste de lettres l2
 def lettredansmot(l2,m):
-    for v in m:
+    for v in m.upper():
         if not (v in l2):
             return False
         else:
@@ -47,8 +49,9 @@ def lettredansmot(l2,m):
                     i+=1
     return True
 
+
 def motdansledico(m):
-    if m not in limots:
+    if m.upper() not in limots:
         return False
     else:
         return True
@@ -61,7 +64,7 @@ def motopti(l):
         if len(limots[i])>len(res) and len(limots[i])<=len(l):
             copiel=list(l)
             if lettredansmot(copiel,limots[i]):
-                res=limots[i]
+                res=limots[i].upper()
         i+=1
     return res
 
@@ -85,16 +88,16 @@ def jeu():
     x = input("\n\033[1;97mEntrez votre mot : \033[0m")
 
 
-    while not(motdansledico(x.upper())):
+    while not(motdansledico(x)):
         x=input(f"\n\033[1;97m{x.upper()} n'est pas dans le dictionnaire ! Veuillez entrer un mot existant: \033[0m")
 
 
-    while not(lettredansmot(liste_lettres,x.upper())):
+    while not(lettredansmot(liste_lettres,x)):
         x=input(f"\n\033[1;97m{x.upper()} ne respecte pas la liste qui vous a été donné ! Veuillez entrer un nouveau mot: \033[0m")
 
 
 
-    print("\n\033[1;97mVous avez trouvé : " + x + ", de longueur " + str(len(x)))
+    print("\n\033[1;97mVous avez trouvé : " + x.upper() + ", de longueur " + str(len(x)))
 
 
     bestword = motopti(liste_lettres)
@@ -123,3 +126,4 @@ def jeu():
 
 
 jeu()
+                          
