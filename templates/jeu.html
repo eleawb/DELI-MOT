@@ -218,33 +218,38 @@
             });
 
             if (!response.ok) {
-            const data = await response.json();  // Récupère les données JSON de la réponse
-            if (data && data.error) {
-                alert(data.error);  // Affiche l'erreur retournée par le serveur
-            } else {
-                 // Affiche le mot créé dans les résultats
-                resultatsDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
+            // Si la réponse n'est pas ok, récupère l'erreur du corps de la réponse
+              const data = await response.json();  // Récupère les données JSON du serveur
 
-                // Récupère le mot optimal et l'affiche également
-                const motOptimalResponse = await fetch("/motOpti");
-                if (!motOptimalResponse.ok) throw new Error("Erreur lors de la récupération du mot optimal");
-                  const motOptimalData = await motOptimalResponse.json();
-                  resultatsDiv.innerHTML += `<p>Mot Optimal : ${motOptimalData.motOpti}</p>`;
+            // Affiche le message d'erreur envoyé par le serveur
+              if (data.error) {
+                  alert(data.error);  // Affiche l'erreur retournée par le serveur, comme "mot non trouvé dans le dictionnaire"
+              } else {
+                  alert("Erreur inconnue lors de la soumission du mot");
+              }
+              return;  // Sort de la fonction si une erreur est rencontrée
             }
-          }
 
-            // On ne fait rien de plus ici, le mot est envoyé silencieusement
+            // Si la réponse est ok et qu'il n'y a pas d'erreur
+            resultatsDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
+
+            // Récupère le mot optimal et l'affiche également
+            const motOptimalResponse = await fetch("/motOpti");
+            if (!motOptimalResponse.ok) {
+              throw new Error("Erreur lors de la récupération du mot optimal");
+            } else {
+                const motOptimalData = await motOptimalResponse.json();
+                resultatsDiv.innerHTML += `<p>Mot Optimal : ${motOptimalData.motOpti}</p>`;
+            }
+          // On ne fait rien de plus ici, le mot est envoyé silencieusement
         } catch (error) {
             alert(`Erreur : ${error.message}`);
-        }
+          }
 
        
         
 
     }
-
-
-
 
     submitButton.addEventListener("click", envoi);
     fetchLetters();
