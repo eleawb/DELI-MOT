@@ -71,34 +71,30 @@ sio.connect('http://localhost:8888')
 
 print("\n\033[1;95mBienvenue ! Jouons au Mot Le Plus Long :) ")
 
+nom_du_joueur= input("\n\033[1;97mEntrez votre nom de joueur: \033[0m")
+
 def jeu():
 
-#connexion pseudo
-nom_du_joueur = input("\n\033[0mEntrez votre nom de joueur: ")
-entrer_dans_la_partie(nom_du_joueur)
 
-# Fonction qui gère la réponse du serveur quand un joueur entre dans la partie
-@sio.event
-def entree(nom_joueur):
-    print(f"{nom_joueur} est dans la partie.")
+    liste_lettres = tirernlettre(8)
 
-print("\033[1;90mEn attente de joueurs...")
 
-# Attente de la déconnexion
-sio.wait()
+    print(f"\n\n\033[1;97mVoici les lettres {nom_du_joueur} : {liste_lettres}") #génération des lettres qui s'affichent (espacées et colorées)
 
-#connexion d'autres joueurs (maximum 4)
-#quand les 4 joueurs sont connectés, la partie commence
 
-print("\n\n\033[0;97mTout le monde est connecté. La partie peut commencer !")
-print("\n\n\033[1;95mVoici les lettres :") #génération des lettres qui s'affichent (espacées et colorées)
-print("\n\033[1;97mVotre mot : \033[0m")
-x = input()
-#VERIFIER QUE LES LETTRES SOIENT BIEN LES MEMES QUE CELLES PROPOSEES : VERIF A FAIRE ICI OU SERVEUR ?
-#if bonneslettres == False :
-#   print("\nAttention, il faut  uniquement utiliser les lettres proposées.\n")
-#else :
-print("\n\nVous avez trouvé : " + x + ", de longueur " + str(len(x)))
+    x = input("\n\033[1;97mEntrez votre mot : \033[0m")
+
+
+    while not(motdansledico(x.upper())):
+        x=input(f"\n\033[1;97m{x.upper()} n'est pas dans le dictionnaire ! Veuillez entrer un mot existant: \033[0m")
+
+
+    while not(lettredansmot(liste_lettres,x.upper())):
+        x=input(f"\n\033[1;97m{x.upper()} ne respecte pas la liste qui vous a été donné ! Veuillez entrer un nouveau mot: \033[0m")
+
+
+
+    print("\n\033[1;97mVous avez trouvé : " + x + ", de longueur " + str(len(x)))
 
 
     bestword = motopti(liste_lettres)
@@ -127,8 +123,3 @@ print("\n\nVous avez trouvé : " + x + ", de longueur " + str(len(x)))
 
 
 jeu()
-
-
-
-
-
