@@ -50,7 +50,7 @@ lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C",
 
 
 def genealea():
-    return lettres[random.randint(0, len(lettres))] 
+    return lettres[random.randint(0, len(lettres)-1)] 
 
 #fonction permettant de tirer une liste de n lettre aléatoire
 def tirernlettre(n):
