@@ -29,7 +29,7 @@ def genealeavoyelle():
         a = lettres[random.randint(0, len(lettres))] 
     return a 
 
-#tire une liste de n lettre aleatoire
+#tire une liste de n lettre aleatoire permettant de creer au moins un mot present dans le dictionnaire
 def tirernlettre(n):
     l = []
     for i in range(n):
@@ -111,7 +111,7 @@ def motoptigagnant(l,ll):
             res.append(l[j].upper())
     return res          
 
-
+#changemement de dictionnaire utilisé
 def changementdelangue(langue):
     global limots
     if langue=="anglais":
@@ -127,10 +127,10 @@ def changementdelangue(langue):
 
 changementdelangue("francais")
 print(limots)
-a = tirernlettre(3)
+a = tirernlettre(8)
 print(a)
 print(lettredansmot(["C","H","I","E","N","E"], "CHIENNE"))
 print("mot opti : ", motopti(a))
 print("mot plus de pts : ", motplusdepts(a))
 print(motoptigagnant(["CHAT", "chaste", "CHATTE", "chaussetete"], ["C","H","A","U","S","S","E","T","T","E"]))
-
+print("mot opti : ", motopti(["Z","R","U","U","B","V","Y","M"]))
