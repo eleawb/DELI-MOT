@@ -217,8 +217,14 @@
             body: JSON.stringify({ word: mot }) // Envoie le mot en JSON
             });
 
-            if (!response.ok) throw new Error("Erreur lors de l'envoi du mot au serveur");
-            const data = await response.json(); // Attend la réponse JSON
+            if (!response.ok) {
+            const data = await response.json();  // Récupère les données JSON de la réponse
+            if (data && data.error) {
+                alert(data.error);  // Affiche l'erreur retournée par le serveur
+            } else {
+                alert("Une erreur est survenue lors de l'envoi du mot.");
+            }
+          }
 
             // On ne fait rien de plus ici, le mot est envoyé silencieusement
         } catch (error) {

@@ -95,28 +95,6 @@
                 playerList.appendChild(li);
             });
         }
-
-        //pop up erreur si le mot est pas dans le dico
-        async function submitWord(){
-            const motInput = document.getElementById('motInput').value;
-                const response = await fetch('/submitWord', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ word: motInput })
-                });
-
-                print("Réponse du serveur :", response);
-
-                const data = await response.json();
-           
-                if (response.status === 400) {
-                    if (data && data.error){
-                        alert(data.error); // Affiche l'erreur transmise par le serveur mais pitié modifiez le truc pr que ça soit personnalisé
-                    } }
-        }
-
         
         
     </script>

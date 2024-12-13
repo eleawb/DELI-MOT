@@ -53,6 +53,12 @@ def lettredansmot(l2,m):
                     i+=1
     return True
 
+def motdansledico(m):
+    if m not in limots:
+        return False
+    else:
+        return True
+
 #retourne le mot optimal selon la liste de lettre l et contenu dans limots
 def motopti(l):
     res=""
