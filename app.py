@@ -23,9 +23,17 @@ nb_joueurs = 4  # Nombre maximum de joueurs (jpense que pour la phase 2 yaura pa
 def index():
     return render_template('index.html')
 
+@app.route('/2')
+def index2():
+    return render_template('index2.html')
+
 @app.route('/jeu')
 def jeu():
     return render_template('jeu.html')
+
+@app.route('/jeu2')
+def jeu2():
+    return render_template('jeu2.html')
 
 
 #Partie pour gerer le jeu
@@ -54,7 +62,10 @@ def tirernlettre(n):
 #ici nous obtenons une liste de 8 lettres aléatoires
 lettres_globales = tirernlettre(8)
 
-
+lettres_motOpti = tirernlettre(5)
+@app.route('/lettresOptiM')
+def moptiMot():
+    return jsonify({"letters" : lettres_motOpti})
 @app.route('/letters', methods=['GET'])
 def get_letters():
     return jsonify({"letters": lettres_globales})
