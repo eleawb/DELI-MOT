@@ -52,7 +52,7 @@ def tirernlettre(n):
     return l
 
 #ici nous obtenons une liste de 6 lettres aléatoires
-lettres_globales = tirernlettre(6)
+lettres_globales = tirernlettre(8)
 
 @app.route('/letters', methods=['GET'])
 def get_letters():
