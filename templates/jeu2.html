@@ -71,7 +71,7 @@
             background-color: #f1f1f1;
             min-height: 100px;
             padding: 20px;
-            margin: 50px auto;
+            margin: 0px auto;
             text-align: center;
             font-size: 18px;
             color: #555;
@@ -84,7 +84,7 @@
         }
 
         .target-area.empty::before {
-            content: "Formez votre mot !";
+            /*content: "Formez votre mot !"; */
             position: absolute;
             color: #aaa;
             font-size: 18px;
@@ -124,7 +124,6 @@
         <h1>Opti'mot</h1>
         <div class="cards-container justify-content-center" id="cards-container"></div>
         <div class="cards-container-perso" id="cards-container-perso"></div>
-        <div class="target-area empty" id="targetArea"></div>
         <button id="envoi" class="mt-3">Envoyer</button>
         <div id="resultats" class="mt-4"></div>
     </div>
@@ -156,7 +155,6 @@
 
         const cardsContainer = document.getElementById("cards-container");
         const cardsContainerPerso = document.getElementById("cards-container-perso");
-        const targetArea = document.getElementById("targetArea");
         const submitButton = document.getElementById("envoi");
         const resultatsDiv = document.getElementById("resultats")
         let letters = []
@@ -206,8 +204,8 @@
             });
             console.log("TABCARD : ",tabCard)
             console.log("TABZONE : ",tabZone)
-            tabCard.forEach((card,index)=> {
-                tabZone.forEach((targetC,index)=>{
+            tabCard.forEach((card,cardIndex)=> {
+                tabZone.forEach((targetC,targetIndex)=>{
                     card.addEventListener("mousedown", (e) => {
                         offsetX = e.clientX - card.getBoundingClientRect().left; //getBoundingClientRect() donne la hitbox de l'élément html
                         offsetY = e.clientY - card.getBoundingClientRect().top;
@@ -235,25 +233,27 @@
                                 rectCard.bottom < rectTarget.bottom
                             ) {
                                 // Trouve l'élément de la zone cible le plus proche
-                                let targetChild = Array.from(rectTarget.children).find(child => {
+                                let targetChild = Array.from(targetC.children).find(child => {
                                     const rectChild = child.getBoundingClientRect();
                                     return e.clientX < rectChild.right;
                                 });
 
                                 // Insère la carte à la bonne position
                                 if (targetChild) {
-                                    targetArea.insertBefore(card, targetChild);
+                                    targetC.insertBefore(card, targetChild);
                                 } else {
-                                    targetArea.appendChild(card);
+                                    targetC.appendChild(card);
                                 }
                                 card.style.position = "static";
                                 word.push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                checkTargetArea();
+                                checkTargetArea(targetC);
                             } else {
                                 // Remet la carte à sa position initiale
-                                card.style.position = "static";
-                                cardsContainer.appendChild(card);
-                                removeFromWord(card);
+                                if (cardIndex==targetIndex){ //remet la carte dans sa zone
+                                    card.style.position = "static";
+                                    targetC.appendChild(card); //MES SOUCIS PROVIENNENT D'ICI
+                                    removeFromWord(card,targetC);
+                                }
                             }
 
                             document.removeEventListener("mouseup", onMouseUp);
@@ -277,61 +277,62 @@
                 let offsetX = 0, offsetY = 0;
 
                 // Gère le déplacement des cartes
-                card.addEventListener("mousedown", (e) => {
-                    offsetX = e.clientX - card.getBoundingClientRect().left;
-                    offsetY = e.clientY - card.getBoundingClientRect().top;
-                    card.style.cursor = "grabbing";
+                tabZone.forEach((targetC,index)=>{
+                    card.addEventListener("mousedown", (e) => {
+                        offsetX = e.clientX - card.getBoundingClientRect().left;
+                        offsetY = e.clientY - card.getBoundingClientRect().top;
+                        card.style.cursor = "grabbing";
 
-                    const onMouseMove = (e) => {
-                        card.style.position = "absolute";
-                        card.style.zIndex = "1000";
-                        card.style.left = `${e.clientX - offsetX}px`;
-                        card.style.top = `${e.clientY - offsetY}px`;
-                    };
+                        const onMouseMove = (e) => {
+                            card.style.position = "absolute";
+                            card.style.zIndex = "1000";
+                            card.style.left = `${e.clientX - offsetX}px`;
+                            card.style.top = `${e.clientY - offsetY}px`;
+                        };
 
-                    const onMouseUp = (e) => {
-                        document.removeEventListener("mousemove", onMouseMove);
-                        card.style.cursor = "grab"; // Réinitialise le curseur ici
+                        const onMouseUp = (e) => {
+                            document.removeEventListener("mousemove", onMouseMove);
+                            card.style.cursor = "grab"; // Réinitialise le curseur ici
 
-                        const rectTarget = targetArea.getBoundingClientRect();
-                        const rectCard = card.getBoundingClientRect();
+                            const rectTarget = targetC.getBoundingClientRect();
+                            const rectCard = card.getBoundingClientRect();
 
-                        // Vérifie si la carte est dans la zone cible
-                        if (
-                            rectCard.left > rectTarget.left &&
-                            rectCard.right < rectTarget.right &&
-                            rectCard.top > rectTarget.top &&
-                            rectCard.bottom < rectTarget.bottom
-                        ) {
-                            // Trouve l'élément de la zone cible le plus proche
-                            let targetChild = Array.from(targetArea.children).find(child => {
-                                const rectChild = child.getBoundingClientRect();
-                                return e.clientX < rectChild.right;
-                            });
+                            // Vérifie si la carte est dans la zone cible
+                            if (
+                                rectCard.left > rectTarget.left &&
+                                rectCard.right < rectTarget.right &&
+                                rectCard.top > rectTarget.top &&
+                                rectCard.bottom < rectTarget.bottom
+                            ) {
+                                // Trouve l'élément de la zone cible le plus proche
+                                let targetChild = Array.from(targetC.children).find(child => {
+                                    const rectChild = child.getBoundingClientRect();
+                                    return e.clientX < rectChild.right;
+                                });
 
-                            // Insère la carte à la bonne position
-                            if (targetChild) {
-                                targetArea.insertBefore(card, targetChild);
+                                // Insère la carte à la bonne position
+                                if (targetChild) {
+                                    targetC.insertBefore(card, targetChild);
+                                } else {
+                                    targetC.appendChild(card);
+                                }
+                                card.style.position = "static";
+                                word.push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                checkTargetArea(targetC);
                             } else {
-                                targetArea.appendChild(card);
+                                // Remet la carte à sa position initiale
+                                card.style.position = "static";
+                                cardsContainerPerso.appendChild(card);
+                                removeFromWord(card,targetC);
                             }
-                            card.style.position = "static";
-                            word.push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                            checkTargetArea();
-                        } else {
-                            // Remet la carte à sa position initiale
-                            card.style.position = "static";
-                            cardsContainer.appendChild(card);
-                            removeFromWord(card);
-                        }
 
-                        document.removeEventListener("mouseup", onMouseUp);
-                    };
+                            document.removeEventListener("mouseup", onMouseUp);
+                        };
 
-                    document.addEventListener("mousemove", onMouseMove);
-                    document.addEventListener("mouseup", onMouseUp);
-                });
-
+                        document.addEventListener("mousemove", onMouseMove);
+                        document.addEventListener("mouseup", onMouseUp);
+                    });
+                })
                 cardsContainerPerso.appendChild(card);
             });
         }
@@ -340,18 +341,18 @@
         //JUSTE POUR QUE CA MARCHE 
 
         // Vérifie si la zone cible est vide ou non
-        function checkTargetArea() {
+        function checkTargetArea(targetC) {
             if (word.length === 0) {
-                targetArea.classList.add("empty");
+                targetC.classList.add("empty");
             } else {
-                targetArea.classList.remove("empty");
+                targetC.classList.remove("empty");
             }
         }
 
         // Retire une lettre du mot si elle est remise à sa place
-        function removeFromWord(card) {
+        function removeFromWord(card,targetC) {
             word = word.filter(w => w.card !== card);
-            checkTargetArea();
+            checkTargetArea(targetC);
         }
 
         // Envoie le mot au serveur
@@ -362,9 +363,9 @@
             }
 
             // Crée le mot en parcourant les cartes dans la zone cible dans l'ordre de placement
-            const mot = Array.from(targetArea.children)
-                .map(card => card.textContent)
-                .join(""); // On récupère le texte de chaque carte dans l'ordre de placement
+            //const mot = Array.from(targetArea.children)
+            //    .map(card => card.textContent)
+            //    .join(""); // On récupère le texte de chaque carte dans l'ordre de placement
 
             // Envoi du mot au serveur via une requête POST
             try {
