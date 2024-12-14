@@ -189,7 +189,7 @@
                 const card = document.createElement("div");
                 tabCard.push(card)
                 const ZoneLettres = document.createElement("div");
-                ZoneLettres.className= "target-area empty"
+                ZoneLettres.className = "target-area empty"
                 card.textContent = letter;
                 card.className = "letter-card justify-content-center"; //les cartes bootstrap
 
@@ -198,15 +198,16 @@
                 // Gère le déplacement des cartes
 
                 cardsContainer.appendChild(ZoneLettres);
-                console.log("ZONESLETTRES : ",ZoneLettres)
+                console.log("ZONESLETTRES : ", ZoneLettres)
                 ZoneLettres.appendChild(card)
                 tabZone.push(ZoneLettres)
             });
-            console.log("TABCARD : ",tabCard)
-            console.log("TABZONE : ",tabZone)
-            tabCard.forEach((card,cardIndex)=> {
-                tabZone.forEach((targetC,targetIndex)=>{
+            console.log("TABCARD : ", tabCard)
+            console.log("TABZONE : ", tabZone)
+            tabCard.forEach((card, cardIndex) => {
+                tabZone.forEach((targetC, targetIndex) => {
                     card.addEventListener("mousedown", (e) => {
+                        console.log("LA SOURIS : ", e)
                         offsetX = e.clientX - card.getBoundingClientRect().left; //getBoundingClientRect() donne la hitbox de l'élément html
                         offsetY = e.clientY - card.getBoundingClientRect().top;
                         card.style.cursor = "grabbing";
@@ -214,8 +215,8 @@
                         const onMouseMove = (e) => {
                             card.style.position = "absolute";
                             card.style.zIndex = "1000";
-                            card.style.left = `${e.clientX - offsetX}px`;
-                            card.style.top = `${e.clientY - offsetY}px`;
+                            card.style.left = `${e.clientX  - 720}px`;
+                            card.style.top = `${e.clientY - 270}px`;
                         };
 
                         const onMouseUp = (e) => {
@@ -245,14 +246,15 @@
                                     targetC.appendChild(card);
                                 }
                                 card.style.position = "static";
+                                let letter = card.textContent
                                 word.push({ letter, card }); // Ajoute la lettre et sa référence au tableau
                                 checkTargetArea(targetC);
                             } else {
                                 // Remet la carte à sa position initiale
-                                if (cardIndex==targetIndex){ //remet la carte dans sa zone
+                                if (cardIndex == targetIndex) { //remet la carte dans sa zone
                                     card.style.position = "static";
                                     targetC.appendChild(card); //MES SOUCIS PROVIENNENT D'ICI
-                                    removeFromWord(card,targetC);
+                                    removeFromWord(card, targetC);
                                 }
                             }
 
@@ -277,17 +279,23 @@
                 let offsetX = 0, offsetY = 0;
 
                 // Gère le déplacement des cartes
-                tabZone.forEach((targetC,index)=>{
-                    card.addEventListener("mousedown", (e) => {
+
+                card.addEventListener("mousedown", (e) => {
+                    tabZone.forEach((targetC, index) => {
+                        console.log("LA SOURIS : ", e)
                         offsetX = e.clientX - card.getBoundingClientRect().left;
                         offsetY = e.clientY - card.getBoundingClientRect().top;
                         card.style.cursor = "grabbing";
 
                         const onMouseMove = (e) => {
+                            //LE SOUCIS VIENT d'ICI
                             card.style.position = "absolute";
                             card.style.zIndex = "1000";
+                            console.log("SOURIS (%d,%d)", e.clientX, e.clientY)
                             card.style.left = `${e.clientX - offsetX}px`;
-                            card.style.top = `${e.clientY - offsetY}px`;
+                            card.style.top = `${e.clientY+180}px`;
+                            console.log("CARTE (%d,%d)", e.clientX - offsetX, e.clientY - offsetY)
+                            console.log("CARTE HITBOX : ", card.getBoundingClientRect())
                         };
 
                         const onMouseUp = (e) => {
@@ -323,7 +331,7 @@
                                 // Remet la carte à sa position initiale
                                 card.style.position = "static";
                                 cardsContainerPerso.appendChild(card);
-                                removeFromWord(card,targetC);
+                                removeFromWord(card, targetC);
                             }
 
                             document.removeEventListener("mouseup", onMouseUp);
@@ -350,7 +358,7 @@
         }
 
         // Retire une lettre du mot si elle est remise à sa place
-        function removeFromWord(card,targetC) {
+        function removeFromWord(card, targetC) {
             word = word.filter(w => w.card !== card);
             checkTargetArea(targetC);
         }
