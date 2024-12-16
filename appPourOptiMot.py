@@ -37,9 +37,26 @@ def jeu2():
 
 
 #Partie pour gerer le jeu
-
+#Recupérer les mots du dictionnaire 
 with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
+
+def motdansledico(m):
+    if m not in limots:
+        return False
+    else:
+        return True
+
+def optimot_tableaudet_correct(tt):
+    copiett = list(tt)
+    for t in copiett:
+        if len(t)!=1:               #si le tableau est de constitue d'une seul lettre alors c'est une des lettre tiree par le jeu donc on n'analyse pas
+            mot=""
+            for l in t:
+                mot+=l
+            if not(motdansledico(mot)):     #on verifie si le mot formé par les lettres de t est juste
+                return False
+    return True
 
 #liste des lettres, occurrence de chaque lettre en fonction de leur probabilité d'^etre tirée
 lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C", "D", "D", "D", "E", "E", "E", "E", "E",
