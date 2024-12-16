@@ -8,7 +8,7 @@ with open('listemotfr.txt', 'r', encoding='utf-8') as file:
 lettres = ["A","A","A","A","A","A","A","A","A","B","B","C","C","D","D","D","E","E","E","E","E","E","E","E","E","E","E","E","E",
 "E","E","F","F","G","G","H","H","I","I","I","I","I","I","I","I","J","K","L","L","L","L","L","M","M","M","N","N","N","N","N","N",
 "O","O","O","O","O","O","P","P","Q","R","R","R","R","R","R","S","S","S","S","S","S","T","T","T","T","T","T","U","U","U","U","U",
-"U","V","V","X","Y","Z","Z"
+"U","V","V","W","X","Y","Z","Z"
 ]
 
 #tire une lettre aleatoire dans lettres
@@ -119,7 +119,24 @@ def motoptigagnant(l,ll):
     return res          
 
 
-
+#initialiser une liste [""] de longueur n joueurs pour recuperer les propositions de chaque joueur
+#donee la liste du ou (si égalité) des mots rapportant le plus de points parmi une liste de mots selon une liste de lettres
+def motptsgagnant(l,ll):
+    res = []
+    mg=""
+    njg=-1
+    for i,m in enumerate(l):
+        copiell=list(ll)
+        if not (lettredansmot(copiell,m)) or not ((m.upper() in limots) or (m.lower() in limots)): #si le mot du joueur i n'est pas formé uniquement des lettres de tirées il est remplacé par "" ou n'est pas dans le dictionnaire limots
+            l[i]=""                             
+    for j in range(len(l)):
+        if ptsdansmots(l[j])>ptsdansmots(mg):
+            mg=l[j]             #trouve le ou les mots rapportant le plus de points dans la liste et les renvois
+            njg=j
+            res = [mg.upper()]
+        elif len(l[j])==len(mg):
+            res.append(l[j].upper())
+    return res          
 
 
 #changemement de dictionnaire utilisé
@@ -136,7 +153,7 @@ def changementdelangue(langue):
             limots = [line.strip() for line in file]
 
 
-###########################FONCTIONS OPTIMOT
+###########################FONCTIONS OPTIMOT############################################ 
 
 #permet de verifier si les mots dans les tableau contenu dans tt sont corrects
 def optimot_tableaudet_correct(tt):
@@ -152,9 +169,24 @@ def optimot_tableaudet_correct(tt):
 
 
 
+def remplacemot(ttp,ttl):
+    for i in range(len(ttp)-1):
+        if ttp[i]!=ttl[i]:
+            mot=""                  ##############pas fini
+            for v in ttl[i]:
+                mot+=v
+            if motdansledico(mot):
+                del ttp[i]
+    return ttp
 
 
+
+
+
+
+print(remplacemot([["C","H","A","T","T","E",],["C","H","A","T"],["R"],["E"]],[["C","H","A","S","T","E",],["C","H","A","T"],["R"],["E"]]))
 print(optimot_tableaudet_correct([["A","A","S"],["E"],["F"],["R"],["C","H","A","U","S","S","E","T","T","E"]]))
+
 """
 changementdelangue("francais")
 print(limots)
