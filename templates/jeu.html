@@ -77,9 +77,26 @@
     #envoi:hover {
       background-color: #2d4e3b; /* Un peu plus foncé au survol */
     }
+
+    .timer {
+      color: #2d4e3b;
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      font-size: 24px;
+      font-weight: bold;
+      padding: 10px;
+      background-color: #fff;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      z-index: 9999; /* S'assure que le timer reste au-dessus des autres éléments */
+      }
   </style>
 </head>
 <body class="d-flex justify-content-center align-items-center min-vh-100">
+
+  <div class="timer" id="countdown">C'est parti !</div>
 
   <div class="container mt-5 text-center">
     <h1>Jeu du Mot le Plus Long</h1>
@@ -89,7 +106,23 @@
     <div id="resultats" class="mt-4"></div>
   </div>
 
+  <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
   <script>
+    var socket = io();
+    let nb_joueurs=2
+    let timeLeft = 39
+    const countdownElement = document.getElementById("countdown")
+
+    const countdownInterval = setInterval(() => {
+        if (timeLeft <= 0) {
+            clearInterval(countdownInterval);
+            countdownElement.textContent = "Temps écoulé !"
+        } else {
+            countdownElement.textContent = `Il vous reste : ${timeLeft} secondes`
+            timeLeft--;
+        }
+    }, 1000);
+
     const cardsContainer = document.getElementById("cards-container");
     const targetArea = document.getElementById("targetArea");
     const submitButton = document.getElementById("envoi");
@@ -195,8 +228,19 @@
       checkTargetArea();
     }
 
+    let timeLimitReached = false  
+    const timeLimit = 40000  
+
+    // Fonction qui désactive l'envoi après 40 secondes
+    setTimeout(() => {
+        timeLimitReached = true;
+    }, timeLimit);
+
     // Envoie le mot au serveur
     async function envoi() {
+        const nomJoueur = localStorage.getItem('nomJoueur');
+
+
         if (!word.length) {
             alert("Veuillez composer un mot !");
             return;
@@ -207,6 +251,8 @@
             .map(card => card.textContent)
             .join(""); // On récupère le texte de chaque carte dans l'ordre de placement
 
+          
+
         // Envoi du mot au serveur via une requête POST
         try {
             const response = await fetch("/submitWord", {
@@ -214,8 +260,10 @@
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ word: mot }) // Envoie le mot en JSON
+            body: JSON.stringify({ word: mot ,nom_joueur: nomJoueur }) // Envoie le mot en JSON
             });
+
+
 
             if (!response.ok) {
             // Si la réponse n'est pas ok, récupère l'erreur du corps de la réponse
@@ -223,7 +271,8 @@
 
             // Affiche le message d'erreur envoyé par le serveur
               if (data.error) {
-                  alert(data.error);  // Affiche l'erreur retournée par le serveur, comme "mot non trouvé dans le dictionnaire"
+                  alert(data.error);
+                  arreteJeu();  // Affiche l'erreur retournée par le serveur, comme "mot non trouvé dans le dictionnaire"
               } else {
                   alert("Erreur inconnue lors de la soumission du mot");
               }
@@ -233,26 +282,75 @@
             // Si la réponse est ok et qu'il n'y a pas d'erreur
             resultatsDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
 
-            // Récupère le mot optimal et l'affiche également
-            const motOptimalResponse = await fetch("/motOpti");
-            if (!motOptimalResponse.ok) {
-              throw new Error("Erreur lors de la récupération du mot optimal");
-            } else {
-                const motOptimalData = await motOptimalResponse.json();
-                resultatsDiv.innerHTML += `<p>Mot Optimal : ${motOptimalData.motOpti}</p>`;
-            }
+            arreteJeu();
           // On ne fait rien de plus ici, le mot est envoyé silencieusement
         } catch (error) {
             alert(`Erreur : ${error.message}`);
           }
-
-       
-        
-
     }
+
+  
+
+    function arreteJeu() {
+        // Désactive le bouton d'envoi
+        submitButton.disabled = true;
+        submitButton.style.cursor = "not-allowed";
+
+        // Arrête le timer
+        clearInterval(countdownInterval);
+        countdownElement.textContent = "Attente des résultats";
+
+        clearTimeout(timeLimit);
+    }
+
+
+
+    async function checkAllWordsSubmitted() {
+        try {
+            const wordsResponse = await fetch('/getWords');
+            if (!wordsResponse.ok) {
+                throw new Error("Erreur lors de la récupération des mots des joueurs");
+            }
+
+            const wordsData = await wordsResponse.json();
+
+            // Vérifie si le nombre de mots soumis correspond au nombre de joueurs
+            if (wordsData.mots_joueurs.length === nb_joueurs || timeLimitReached) {
+                countdownElement.textContent = "Partie finie !"
+
+                
+                const motOptimalResponse = await fetch('/motOpti');
+                if (!motOptimalResponse.ok) {
+                    throw new Error("Erreur lors de la récupération du mot optimal");
+                }
+
+                const motOptimalData = await motOptimalResponse.json();
+
+                alert(`Partie fini ! Le mot optimal était :${motOptimalData.motOpti}`)
+
+                // Affiche le mot optimal
+                resultatsDiv.innerHTML += `<p>Mot Optimal : ${motOptimalData.motOpti}</p>`;
+
+                submitButton.style.display = "none"
+
+            } else {
+                console.log(`Mots soumis : ${wordsData.mots_joueurs}`);
+            }
+        } catch (error) {
+            alert(`Erreur : ${error.message}`);
+        }
+    }
+
+
 
     submitButton.addEventListener("click", envoi);
     fetchLetters();
+
+    // Lorsqu'un mot est soumis, le serveur émet 'wordSubmitted', et on vérifie les mots
+    socket.on('wordSubmitted', () => {
+        // Appelle la fonction pour vérifier si tous les mots sont soumis
+        checkAllWordsSubmitted();
+      });
     
   </script>
 </body>
