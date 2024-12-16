@@ -118,6 +118,10 @@ def motoptigagnant(l,ll):
             res.append(l[j].upper())
     return res          
 
+
+
+
+
 #changemement de dictionnaire utilisé
 def changementdelangue(langue):
     global limots
@@ -132,6 +136,26 @@ def changementdelangue(langue):
             limots = [line.strip() for line in file]
 
 
+###########################FONCTIONS OPTIMOT
+
+#permet de verifier si les mots dans les tableau contenu dans tt sont corrects
+def optimot_tableaudet_correct(tt):
+    copiett = list(tt)
+    for t in copiett:
+        if len(t)!=1:               #si le tableau est de constitue d'une seul lettre alors c'est une des lettre tiree par le jeu donc on n'analyse pas
+            mot=""
+            for l in t:
+                mot+=l
+            if not(motdansledico(mot)):     #on verifie si le mot formé par les lettres de t est juste
+                return False
+    return True
+
+
+
+
+
+print(optimot_tableaudet_correct([["A","A","S"],["E"],["F"],["R"],["C","H","A","U","S","S","E","T","T","E"]]))
+"""
 changementdelangue("francais")
 print(limots)
 a = tirernlettre(8)
@@ -141,3 +165,4 @@ print("mot opti : ", motopti(a))
 print("mot plus de pts : ", motplusdepts(a))
 print(motoptigagnant(["CHAT", "chaste", "CHATTE", "chaussetete"], ["C","H","A","U","S","S","E","T","T","E"]))
 print("mot opti : ", motopti(['E', 'E', 'S', 'A', 'H', 'L', 'U', 'E']))
+"""
