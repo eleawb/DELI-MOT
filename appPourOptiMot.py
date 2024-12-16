@@ -14,9 +14,9 @@ socketio = SocketIO(app)
 
 
 #client graphique
-
+nb_courant_joueurs = 0
 noms_joueurs = []
-nb_joueurs = 4  # Nombre maximum de joueurs (jpense que pour la phase 2 yaura pas de nb de joueurs
+nb_joueurs = 2  # Nombre maximum de joueurs (jpense que pour la phase 2 yaura pas de nb de joueurs
 # max et que c'est juste le joueur numero 1 qui decide quand commencer la partie, comme dans tusmo !)
 
 @app.route('/')
@@ -31,9 +31,11 @@ def index2():
 def jeu():
     return render_template('jeu.html')
 
-@app.route('/jeu2')
-def jeu2():
+@app.route('/jeu2/<variable>')
+def jeu2(variable):
     return render_template('jeu2.html')
+
+
 
 
 #Partie pour gerer le jeu
@@ -150,6 +152,8 @@ def motopti():
 
 
 
+
+
 #Partie pour gerer la page de connexion
 
 @socketio.on('connect')
@@ -163,17 +167,18 @@ def handle_entree(nom_joueur):
     if len(noms_joueurs) < nb_joueurs:
 
         if nom_joueur not in noms_joueurs:
+            
             noms_joueurs.append(nom_joueur)
-
+            
             num_joueur = len(noms_joueurs)  # Le numéro du joueur commence à 1
-
+            emit("numeroAuJoueur",num_joueur)
             # Prévenir les autres joueurs
             if len(noms_joueurs) > 1:
                 emit('entreeAutreJoueur', {'nomJoueur': nom_joueur, 'nomsJoueurs': noms_joueurs}, broadcast=True)
 
             # Si le nombre maximum de joueurs est atteint
             if len(noms_joueurs) == nb_joueurs:
-                emit('partiePrête', broadcast=True)
+                emit('partiePrête' ,broadcast=True)
             
             # Affichage dans le terminal
             print(f"{nom_joueur} est entré(e) dans la partie")
@@ -206,6 +211,24 @@ def joueurPioche():
     global lettresPourOptiMot
     lettreP = lettresPourOptiMot.pop(-1)
     emit("lettrePioche",{'lettreP' : lettreP })
+
+@socketio.on("validerMot")
+def validerMot(mot,numJoueur):
+    print("Je suis entrain de valider un mot : ",mot)
+    global cpt
+    if motdansledico(mot):
+        emit('motValide',mot) #On doit mettre toutes les lettres en still (qu'on ne puisse pas les bouger)
+        socketio.emit("affTour",(numJoueur%nb_joueurs)+1)
+        #donc tour d'un autre gars
+
+    else :
+        emit('motPasValide',mot)
+    
+@socketio.on("TourInnit")
+def tourInnit():
+    emit("affTour",1)
+
+
 
 
 

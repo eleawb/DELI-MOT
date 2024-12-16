@@ -21,7 +21,7 @@
     <script>
         var socket = io();
         let nomJoueur = "";
-        let numJoueur = 0;
+        var numJoueur
 
         socket.on('majJoueurs', data => {
             updatePlayerList(data.map(player => player.nom));
@@ -48,12 +48,16 @@
         socket.on('entree', data => {
             numJoueur = data.numJoueur; // Récupération du numéro de joueur
             console.log(`Vous avez rejoint la partie, ${data.nomJoueur}`);
-            updatePlayerList(data.nomsJoueurs);
+            //updatePlayerList(data.nomsJoueurs);
 
             // Désactiver l'input de pseudo après avoir rejoint la partie
-            document.getElementById('nom').disabled = true;
-            document.getElementById('entrer').disabled = true;
-        });
+            //document.getElementById('nom').disabled = true;
+            //document.getElementById('entrer').disabled = true;
+        })
+
+        socket.on("numeroAuJoueur",data=>{
+            numJoueur = data
+        })
 
 
         socket.on('entreeAutreJoueur', data => {
@@ -81,7 +85,7 @@
         });
 
         socket.on('partiePrête', data => {
-            window.location.href = '/jeu2';  // Redirige vers la page de jeu
+            window.location.href = '/jeu2/'+numJoueur  // Redirige vers la page de jeu
         });
 
         function updatePlayerList(nomsJoueurs) {
