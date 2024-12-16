@@ -154,6 +154,7 @@
     <div class="container mt-5 text-center">
         <h1>Opti'mot</h1>
         <div class="cards-container justify-content-center" id="cards-container"></div>
+        <hr>
         <div class="cards-container-perso" id="cards-container-perso"></div>
         <button id="bPioche" class="mt-3" onclick="piocherCarte()">Piocher</button>
         <button id="bColonne" class="mt-3" onclick="ajouterColonne()">Ajouter une colonne</button>
@@ -197,6 +198,8 @@
         var tabZone = []
         var tabMot = []
         var tabCardPerso = []
+        var joueurJoue = false
+        var coups = 0
 
         console.log("TEST")
         // Récupère les lettres depuis le serveur
@@ -251,6 +254,7 @@
         function dragCartes(card) {
             //permet de pouvoir drag une cartes
             card.addEventListener("mousedown", (e) => {
+                joueurJoue = True 
                 console.log("LA SOURIS : ", e)
                 offsetX = e.pageX - card.getBoundingClientRect().left; //getBoundingClientRect() donne la hitbox de l'élément html
                 offsetY = e.pageY - card.getBoundingClientRect().top;
@@ -333,13 +337,12 @@
                 document.addEventListener("mousemove", onMouseMove);
                 document.addEventListener("mouseup", onMouseUp);
                 //code qui verif si y a pas une zone vide
-
             })
         }
 
         function verifZoneVide() {
             tabZone.forEach((targetC, targetIndex) => {
-                console.log("VERIFICATION EN COURS", Array.from(targetC.children).length,targetIndex)
+                console.log("VERIFICATION EN COURS", Array.from(targetC.children).length, targetIndex)
                 if (Array.from(targetC.children).length == 0) {
                     console.log("CORRECTION EN COURS")
                     let cartePlacer = document.createElement("div")
@@ -605,6 +608,7 @@
                     .map(card => card.textContent)
                     .join(""); // On récupère le texte de chaque carte dans l'ordre de placement
                 console.log("Le mot de la colonne %d est %s.", targetIndex + 1, mot)
+
                 // Envoi du mot au serveur via une requête POST
                 //try {
                 //    const response = await fetch("/submitWord", {
@@ -648,6 +652,22 @@
             console.log("J'ai passé la pioche")
         })
 
+
+        function optimotTableaudetCorrect(tt) {
+            const copiett = Array.from(tt); // Copier le tableau tt
+            for (let t of copiett) {
+                if (t.length !== 1) { // Si le tableau est constitué d'une seule lettre
+                    let mot = "";
+                    for (let l of t) {
+                        mot += l;
+                    }
+                    if (!motDansLeDico(mot)) { // On vérifie si le mot formé par les lettres de t est correct
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
 
 
         //submitButton.addEventListener("click", envoi);
