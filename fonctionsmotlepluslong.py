@@ -40,15 +40,16 @@ def tirernlettre(n):
 
 #verifie si les lettre du mot m sont contenu dans la liste de lettres l2
 def lettredansmot(l2,m):
+    l2copie=list(l2)
     for v in m.upper():
-        if not (v in l2):
+        if not (v in l2copie):
             return False
         else:
             i=0
-            while i<(len(l2)):
-                if l2[i]==v:
-                    del l2[i]
-                    i=len(l2)
+            while i<(len(l2copie)):
+                if l2copie[i]==v:
+                    del l2copie[i]
+                    i=len(l2copie)
                 else:
                     i+=1
     return True
