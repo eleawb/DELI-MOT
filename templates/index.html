@@ -36,17 +36,20 @@
                 socket.emit('entree', nomJoueur);
 
                  // Désactivation de l'input et du bouton après avoir cliqué sur "Rejoindre"
-                document.getElementById('nom').disabled = true;
-                document.getElementById('entrer').disabled = true;
+                document.getElementById('nom').disabled = true
+                document.getElementById('entrer').disabled = true
+
+                // Enregistrer le nom du joueur dans le localStorage
+                localStorage.setItem('nomJoueur', nomJoueur)
             }
         }
 
         function updateStatuts(nomsJoueurs) {
             const statutsElement = document.getElementById('statuts');
-            if (nomsJoueurs.length === 4) {
-                statutsElement.textContent = "Partie pleine, vous ne pouvez pas la rejoindre ! Désolé :/ "; // Affiche "Partie pleine" lorsque 4 joueurs sont connectés
+            if (nomsJoueurs.length === 2) {
+                statutsElement.textContent = "Partie pleine, vous ne pouvez pas la rejoindre ! Désolé :/ "; // Affiche "Partie pleine" lorsque 2 joueurs sont connectés
             } else if (nomsJoueurs.length > 0) {
-                statutsElement.textContent = `En attente d'autres joueurs pour commencer la partie... (${nomsJoueurs.length}/4)`; // Affiche le message habituel avec le nombre de joueurs
+                statutsElement.textContent = `En attente d'autres joueurs pour commencer la partie... (${nomsJoueurs.length}/2)`; // Affiche le message habituel avec le nombre de joueurs
             }
         }
 
@@ -71,7 +74,7 @@
             updatePlayerList(data.nomsJoueurs);
 
             // Réactiver l'input de pseudo si la partie n'est pas encore complète
-            if (data.nomsJoueurs.length < 4) {
+            if (data.nomsJoueurs.length < 2 /*je met 2 que pr les test psk c chiant*/) {
                 document.getElementById('nom').disabled = false;
                 document.getElementById('entrer').disabled = false;
             }

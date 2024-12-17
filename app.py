@@ -16,7 +16,7 @@ socketio = SocketIO(app)
 #client graphique
 
 noms_joueurs = []
-nb_joueurs = 4  # Nombre maximum de joueurs (jpense que pour la phase 2 yaura pas de nb de joueurs
+nb_joueurs = 2   # ( la je met 2 pr les test psk c'est chiant ) Nombre maximum de joueurs (jpense que pour la phase 2 yaura pas de nb de joueurs
 # max et que c'est juste le joueur numero 1 qui decide quand commencer la partie, comme dans tusmo !)
 
 @app.route('/')
@@ -70,19 +70,48 @@ def moptiMot():
 def get_letters():
     return jsonify({"letters": lettres_globales})
 
-# Route pour recevoir le mot généré par le client
+mots_joueurs = []
+
 @app.route('/submitWord', methods=['POST'])
 def submit_word():
     mot = request.json.get('word')
-    #vérification de l'existence du mot dans le dico
+    nom_joueur = request.json.get('nom_joueur')
+    # Vérification de l'existence du mot dans le dictionnaire
     with open('listemotfr.txt', 'r', encoding='utf-8') as file:
         mots = file.read().splitlines()
-        if mot not in mots :
+        if mot not in mots:
             print(f"Mot '{mot}' non trouvé dans le dictionnaire.")
-            return jsonify({"error" :f"Attention, {mot} n'est pas dans le dictionnaire."}), 400 #code erreur html
-        else :
+            return jsonify({"error": f"Attention, {mot} n'est pas dans le dictionnaire."}), 400
+        else:
             print(f"Mot reçu : {mot}")
+            mots_joueurs.append(mot)
+            print(f"Liste des mots : {mots_joueurs}")
+            
+            # Émettre un événement pour informer tous les clients que la liste a changé
+            socketio.emit('wordSubmitted', {'mots_joueurs': mots_joueurs})
+            
             return jsonify({"message": "Mot reçu avec succès"}), 200
+
+
+@app.route('/getWords', methods=['GET'])
+def get_words():
+    return jsonify({"mots_joueurs": mots_joueurs}), 200
+           
+
+@app.route('/motOpti', methods=['GET'])
+def motopti():
+    res = ""
+    i = 0
+    while i < (len(limots) - 1):
+        if len(limots[i]) > len(res) and len(limots[i]) <= len(lettres_globales):
+            l2 = []
+            for v in lettres_globales:
+                l2.append(v)
+            if lettredansmot(l2, limots[i]):
+                res = limots[i]
+        i += 1    
+    return jsonify({"motOpti": res}) #pour le retourner au client
+
 
 
 
@@ -102,19 +131,6 @@ def lettredansmot(lettres_globales,m):
                     i+=1
     return True
 
-@app.route('/motOpti', methods=['GET'])
-def motopti():
-    res = ""
-    i = 0
-    while i < (len(limots) - 1):
-        if len(limots[i]) > len(res) and len(limots[i]) <= len(lettres_globales):
-            l2 = []
-            for v in lettres_globales:
-                l2.append(v)
-            if lettredansmot(l2, limots[i]):
-                res = limots[i]
-        i += 1
-    return jsonify({"motOpti": res}) #pour le retourner au client
 
 
 
@@ -154,7 +170,6 @@ def handle_entree(nom_joueur):
         emit('partiePleine', {'message': "La partie est déjà pleine. Vous ne pouvez pas entrer."})
 
 
-#cette partie a retravailler pitié j'arrive pas a la rendre fonctionnel !! je vous lègue cette tache dsl, quand qlq quitte la page ca l'enleve pas de la liste des joueurs ??
 
 @socketio.on('disconnect')
 def handle_disconnect():
