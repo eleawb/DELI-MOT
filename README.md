@@ -15,9 +15,9 @@ ETTAHIRI Manal
 
 ## Lancement du serveur
 
-* Client graphique : le serveur se lance avec la commande ```python app.py```, puis le terminal nous donne l'adresse à laquelle aller pour lancer le client graphique sur le navigateur ( il suffit de connecter 2 personnes pour la démo ). 
+* **Client graphique :** le serveur se lance avec la commande ```python app.py```, puis le terminal nous donne l'adresse à laquelle aller pour lancer le client graphique sur le navigateur ( il suffit de connecter 2 personnes pour la démo ). 
 
-* Client texte (pour Mot le plus long) : il suffit, après avoir lancé le serveur, de lancer le client texte avec la commande ```python client-texte.py``` dans un autre terminal (toujours dans le même dossier).
+* **Client texte (pour Mot le plus long) :** il suffit, après avoir lancé le serveur, de lancer le client texte avec la commande ```python client-texte.py``` dans un autre terminal (toujours dans le même dossier).
 
 ## Améliorations en cours
 
