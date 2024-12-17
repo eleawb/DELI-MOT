@@ -194,18 +194,18 @@ def remplacemot(ttp,ttl):
 
 
 
-
+"""
 print(remplacemot([["C","H","A","T","T","E",],["C","H","A","T"],["R"],["E"]],[["C","H","A","S","T","E",],["C","H","A","T"],["R"],["E"]]))
 print(optimot_tableaudet_correct([["A","A","S"],["E"],["F"],["R"],["C","H","A","U","S","S","E","T","T","E"]]))
 
-"""
+
 changementdelangue("francais")
 print(limots)
 a = tirernlettre(8)
 print(a)
-print(lettredansmot(["C","H","I","E","N","E"], "CHIENNE"))
+print(lettredansmot(["M","A","R","O","N"], "MARRON"))
 print("mot opti : ", motopti(a))
 print("mot plus de pts : ", motplusdepts(a))
-print(motoptigagnant(["CHAT", "chaste", "CHATTE", "chaussetete"], ["C","H","A","U","S","S","E","T","T","E"]))
+print(motoptigagnant(["AIL", "aile", "rale", "aileorn"], ["A","I","L","I","E","R","R","O","N"]))
 print("mot opti : ", motopti(['E', 'E', 'S', 'A', 'H', 'L', 'U', 'E']))
 """
