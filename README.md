@@ -32,4 +32,4 @@ Actuellement, le problème rencontré est sur le fetch du nombre de lettres qui 
 
 * Les algos pour le système de points de la phase 3 sont crées et fonctionnels, mais nous n'avons pas encore eu le temps de les implémenter pour le mode de jeu Scrabble.
 
-* Carte Action à faire
+* Cartes Action à faire
