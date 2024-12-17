@@ -22,6 +22,11 @@ ETTAHIRI Manal
 ## Améliorations en cours
 
 * Ajout d'une interface de configuration pour le 1er joueur qui peut choisir le nombre de lettres, le temps au timer, la langue (algo déjà implanté) et le type de tirage, c'est-à-dire soit aléatoire (donc le type actuel), soit le choix des consonnes et voyelles par les joueurs.
+Ensuite, le 1er joueur valide la configuration et on attend le 2e joueur se connecte : la partie commence.
 Actuellement, le problème rencontré est sur le fetch du nombre de lettres qui ne le récupère pas correctement. Comme cette partie n'est pas fonctionnelle, nous avons préféré la laisser de côté et la retravailler plus tard.
 
 * Bouton "Rejouer"
+
+* Les algos pour le système de points de la phase 3 sont implantés, mais nous n'avons pas encore eu le temps de travailler sur ce thème Scrabble.
+
+* Carte Action à faire
