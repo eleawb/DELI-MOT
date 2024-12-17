@@ -25,9 +25,10 @@ ETTAHIRI Manal
 Ensuite, le 1er joueur valide la configuration et on attend le 2e joueur se connecte : la partie commence.
 Actuellement, le problème rencontré est sur le fetch du nombre de lettres qui ne le récupère pas correctement. Comme cette partie n'est pas fonctionnelle, nous avons préféré la laisser de côté et la retravailler plus tard.
 
+* Bouton "Rejouer"
+
 * Système de manche et de score pour désigner le premier joueur arrivant a 50 points.
 
-* Bouton "Rejouer"
 
 * Les algos pour le système de points de la phase 3 sont crées et fonctionnels, mais nous n'avons pas encore eu le temps de les implémenter pour le mode de jeu Scrabble.
 
