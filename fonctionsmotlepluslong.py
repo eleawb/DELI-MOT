@@ -195,7 +195,6 @@ def remplacemot(ttp,ttl):
 
 
 """
-print(remplacemot([["C","H","A","T","T","E",],["C","H","A","T"],["R"],["E"]],[["C","H","A","S","T","E",],["C","H","A","T"],["R"],["E"]]))
 print(optimot_tableaudet_correct([["A","A","S"],["E"],["F"],["R"],["C","H","A","U","S","S","E","T","T","E"]]))
 
 
