@@ -207,22 +207,27 @@ def handle_disconnect():
 
 
 @socketio.on("pioche")
-def joueurPioche():
+def joueurPioche(numJoueur):
     global lettresPourOptiMot
     lettreP = lettresPourOptiMot.pop(-1)
     emit("lettrePioche",{'lettreP' : lettreP })
+    calculNum = (numJoueur%nb_joueurs)+1
+    socketio.emit("affTour",calculNum)
 
 @socketio.on("validerMot")
-def validerMot(mot,numJoueur):
-    print("Je suis entrain de valider un mot : ",mot)
+def validerMot(data):
+    print("Voici data : ",data)
+    print("Je suis entrain de valider un mot : ",data["mot"])
     global cpt
-    if motdansledico(mot):
-        emit('motValide',mot) #On doit mettre toutes les lettres en still (qu'on ne puisse pas les bouger)
-        socketio.emit("affTour",(numJoueur%nb_joueurs)+1)
+    if motdansledico(data['mot']):
+        emit('motValide',data['mot']) #On doit mettre toutes les lettres en still (qu'on ne puisse pas les bouger)
+        print("StatutCoupsFils : ",data['statutCoupFils'])
+        emit("montreMot",{'mot':data['mot'],'statutCoupFils':data['statutCoupFils'], 'indexZone' : data['indexZone']}, broadcast=True)
+        socketio.emit("affTour",(data['numJoueur']%nb_joueurs)+1)
         #donc tour d'un autre gars
 
     else :
-        emit('motPasValide',mot)
+        emit('motPasValide',data['mot'])
     
 @socketio.on("TourInnit")
 def tourInnit():
