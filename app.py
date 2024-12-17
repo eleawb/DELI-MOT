@@ -149,6 +149,26 @@ def handle_entree(nom_joueur):
     else:
         emit('partiePleine', {'message': "La partie est déjà pleine. Vous ne pouvez pas entrer."})
 
+"""
+@socketio.on('rejouer')
+def handle_rejouer():
+    # Réinitialiser les données de la partie pour tous les joueurs
+    global lettres_globales, mots_joueurs, noms_joueurs
+    
+    # Réinitialisation des variables du jeu
+    lettres_globales = tirernlettre(8)  # Générer de nouvelles lettres
+    mots_joueurs = []  # Réinitialiser les mots des joueurs
+    noms_joueurs = []  # Réinitialiser la liste des joueurs
+
+    # Envoyer un message à tous les clients pour réinitialiser le jeu
+    socketio.emit('reinitialiserJeu', {'message': 'La partie redémarre. Préparez-vous !'}, broadcast=True)
+"""
+
+@socketio.on("PARTIETERMINEE")
+def partieTERMINEE():
+    socketio.emit("terminus")
+
+
 @socketio.on('disconnect')
 def handle_disconnect():
     nom_joueur = request.sid  # Utilise l'identifiant de la session Socket.IO comme nom du joueur
@@ -161,16 +181,7 @@ def handle_disconnect():
         # Prévenir tous les joueurs que quelqu'un a quitté
         emit('sortieJoueur', {'nomJoueur': nom_joueur, 'nomsJoueurs': noms_joueurs}, broadcast=True)
 
-        
-@socketio.on('rejouer')
-def handle_rejouer():
-    global lettres_globales, mots_joueurs, noms_joueurs
-    # Réinitialise les variables globales
-    lettres_globales = tirernlettre(8)
-    mots_joueurs = []
 
-    # Émet un événement pour informer les clients de la réinitialisation
-    emit('rejouer', {"lettres": lettres_globales, "mots_joueurs": mots_joueurs, "noms_joueurs": noms_joueurs})
 
 
 if __name__ == '__main__':
