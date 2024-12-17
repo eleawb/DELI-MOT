@@ -8,8 +8,11 @@ socketio = SocketIO(app)
 #client texte
 
 #client graphique
+
+nb_courant_joueurs = 0
+
 noms_joueurs = []
-nb_joueurs = 2   # (la je mets 2 pour les tests car c'est chiant sinon) Nombre maximum de joueurs
+nb_joueurs = 2   # (la je mets 2 pour les tests car c'est embettant sinon) Nombre maximum de joueurs
 
 
 @app.route('/')
@@ -28,8 +31,8 @@ def connection2():
 def jeu():
     return render_template('jeu.html')
 
-@app.route('/jeu2')
-def jeu2():
+@app.route('/jeu2/<variable>')
+def jeu2(variable):
     return render_template('jeu2.html')
 
 # Partie pour gérer le jeu
@@ -43,6 +46,13 @@ lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C",
         "P", "P", "Q", "R", "R", "R", "R", "S", "S", "S", "S", "S", "S", "T", "T", "T", "T", "T", "U", "U", "U", "U", "U", "V",
         "V", "X", "Y", "Z", "Z"]
 
+lettresPourOptiMot = ["A", "A", "A", "A", "A", "B", "C", "C", "D", "D", "E", "E", "E", "E", "E",
+        "E", "E", "E", "E", "F", "F", "G", "H", "I", "I", "I", "I",
+        "I", "J", "K", "L", "L", "L", "M", "M", "M", "N", "N", "N", "O", "O", "O",
+        "P", "P", "Q", "R", "R", "R", "S", "S", "S", "S", "T", "T", "T", "U", "U", "U", "V",
+        "V", "W" ,"X", "Y", "Z"]
+
+
 def genealea():
     return lettres[random.randint(0, len(lettres)-1)] 
 
@@ -53,9 +63,25 @@ def tirernlettre(n):
         l += genealea()
     return l
 
+def enleverNLettres(tab,n):
+    lSup = []
+    for i in range(n):
+        lSup.append(tab.pop(0))
+    return lSup
+
+#AJOUT DE YASIR
+lettresPourOptiMot = tirernlettre(64) #le deck
+lettres_motOpti = enleverNLettres(lettresPourOptiMot,5)
+
+
+
+
 # Ici nous obtenons une liste de 8 lettres aléatoires
 lettres_globales = tirernlettre(8)
 
+@app.route('/lettresOptiM')
+def moptiMot():
+    return jsonify({"letters" : lettres_motOpti, "reste" : lettresPourOptiMot})
 
 @app.route('/letters', methods=['GET'])
 def get_letters():
@@ -130,6 +156,8 @@ def handle_entree(nom_joueur):
             noms_joueurs.append(nom_joueur)
 
             num_joueur = len(noms_joueurs)  # Le numéro du joueur commence à 1
+            emit("numeroAuJoueur",num_joueur)
+
 
             # Prévenir les autres joueurs
             if len(noms_joueurs) > 1:
@@ -181,6 +209,34 @@ def handle_disconnect():
         # Prévenir tous les joueurs que quelqu'un a quitté
         emit('sortieJoueur', {'nomJoueur': nom_joueur, 'nomsJoueurs': noms_joueurs}, broadcast=True)
 
+
+
+@socketio.on("pioche")
+def joueurPioche(numJoueur):
+    global lettresPourOptiMot
+    lettreP = lettresPourOptiMot.pop(-1)
+    emit("lettrePioche",{'lettreP' : lettreP })
+    calculNum = (numJoueur%nb_joueurs)+1
+    socketio.emit("affTour",calculNum)
+
+@socketio.on("validerMot")
+def validerMot(data):
+    print("Voici data : ",data)
+    print("Je suis entrain de valider un mot : ",data["mot"])
+    global cpt
+    if motdansledico(data['mot']):
+        emit('motValide',data['mot']) #On doit mettre toutes les lettres en still (qu'on ne puisse pas les bouger)
+        print("StatutCoupsFils : ",data['statutCoupFils'])
+        emit("montreMot",{'mot':data['mot'],'statutCoupFils':data['statutCoupFils'], 'indexZone' : data['indexZone']}, broadcast=True)
+        socketio.emit("affTour",(data['numJoueur']%nb_joueurs)+1)
+        #donc tour d'un autre gars
+
+    else :
+        emit('motPasValide',data['mot'])
+    
+@socketio.on("TourInnit")
+def tourInnit():
+    emit("affTour",1)
 
 
 
