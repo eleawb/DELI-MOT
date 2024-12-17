@@ -27,7 +27,7 @@ Actuellement, le problème rencontré est sur le fetch du nombre de lettres qui 
 
 * Bouton "Rejouer"
 
-* Système de manche et de score pour désigner le premier joueur arrivant a 50 points.
+* Système de manche et de score pour désigner le premier joueur arrivant à 50 points.
 
 
 * Les algos pour le système de points de la phase 3 sont crées et fonctionnels, mais nous n'avons pas encore eu le temps de les implémenter pour le mode de jeu Scrabble.
