@@ -5,27 +5,24 @@ import random
 app = Flask(__name__)
 socketio = SocketIO(app)
 
-
 #client texte
 
-
-
-
-
-
 #client graphique
-
 noms_joueurs = []
-nb_joueurs = 2   # ( la je met 2 pr les test psk c'est chiant ) Nombre maximum de joueurs (jpense que pour la phase 2 yaura pas de nb de joueurs
-# max et que c'est juste le joueur numero 1 qui decide quand commencer la partie, comme dans tusmo !)
+nb_joueurs = 2   # (la je mets 2 pour les tests car c'est chiant sinon) Nombre maximum de joueurs
+
 
 @app.route('/')
-def index():
+def connexion():
     return render_template('index.html')
 
-@app.route('/2')
-def index2():
-    return render_template('index2.html')
+@app.route('/connection')
+def connexion2():
+    return render_template('connection.html')
+
+@app.route('/connection2')
+def connection2():
+    return render_template('connection2.html')
 
 @app.route('/jeu')
 def jeu():
@@ -35,37 +32,31 @@ def jeu():
 def jeu2():
     return render_template('jeu2.html')
 
-
-#Partie pour gerer le jeu
-
+# Partie pour gérer le jeu
 with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
 
-#liste des lettres, occurrence de chaque lettre en fonction de leur probabilité d'^etre tirée
+# Liste des lettres, occurrence de chaque lettre en fonction de leur probabilité d'être tirée
 lettres = ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "C", "C", "D", "D", "D", "E", "E", "E", "E", "E",
-        "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "F", "F", "G", "G", "H", "H", "I", "I", "I", "I",
+        "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "F", "F", "G", "G", "H", "H", "I", "I", "I", "I",
         "I", "I", "I", "I", "J", "K", "L", "L", "L", "L", "L", "M", "M", "M", "N", "N", "N", "N", "N", "O", "O", "O", "O", "O",
         "P", "P", "Q", "R", "R", "R", "R", "S", "S", "S", "S", "S", "S", "T", "T", "T", "T", "T", "U", "U", "U", "U", "U", "V",
         "V", "X", "Y", "Z", "Z"]
 
-
 def genealea():
     return lettres[random.randint(0, len(lettres)-1)] 
 
-#fonction permettant de tirer une liste de n lettre aléatoire
+# Fonction permettant de tirer une liste de n lettres aléatoires
 def tirernlettre(n):
     l = []
     for i in range(n):
-        l+=genealea()
+        l += genealea()
     return l
 
-#ici nous obtenons une liste de 8 lettres aléatoires
+# Ici nous obtenons une liste de 8 lettres aléatoires
 lettres_globales = tirernlettre(8)
 
-lettres_motOpti = tirernlettre(5)
-@app.route('/lettresOptiM')
-def moptiMot():
-    return jsonify({"letters" : lettres_motOpti})
+
 @app.route('/letters', methods=['GET'])
 def get_letters():
     return jsonify({"letters": lettres_globales})
@@ -92,11 +83,9 @@ def submit_word():
             
             return jsonify({"message": "Mot reçu avec succès"}), 200
 
-
 @app.route('/getWords', methods=['GET'])
 def get_words():
     return jsonify({"mots_joueurs": mots_joueurs}), 200
-           
 
 @app.route('/motOpti', methods=['GET'])
 def motopti():
@@ -110,32 +99,23 @@ def motopti():
             if lettredansmot(l2, limots[i]):
                 res = limots[i]
         i += 1    
-    return jsonify({"motOpti": res}) #pour le retourner au client
+    return jsonify({"motOpti": res})
 
-
-
-
-#ici j'ai pu utiliser les algo de Kelian donc plus besoin de son ebauche de serveur (merci) je l'enleve du gitlab mais jle garde dans mon pc on sait jamais
-
-def lettredansmot(lettres_globales,m):
+def lettredansmot(lettres_globales, m):
     for v in m:
         if not (v in lettres_globales):
             return False
         else:
-            i=0
-            while i<(len(lettres_globales)):
-                if lettres_globales[i]==v:
+            i = 0
+            while i < (len(lettres_globales)):
+                if lettres_globales[i] == v:
                     del lettres_globales[i]
-                    i=len(lettres_globales)
+                    i = len(lettres_globales)
                 else:
-                    i+=1
+                    i += 1
     return True
 
-
-
-
-#Partie pour gerer la page de connexion
-
+# Partie pour gérer la page de connexion
 @socketio.on('connect')
 def handle_connect():
     # Envoie la liste actuelle des joueurs au nouveau client
@@ -169,8 +149,6 @@ def handle_entree(nom_joueur):
     else:
         emit('partiePleine', {'message': "La partie est déjà pleine. Vous ne pouvez pas entrer."})
 
-
-
 @socketio.on('disconnect')
 def handle_disconnect():
     nom_joueur = request.sid  # Utilise l'identifiant de la session Socket.IO comme nom du joueur
@@ -183,9 +161,16 @@ def handle_disconnect():
         # Prévenir tous les joueurs que quelqu'un a quitté
         emit('sortieJoueur', {'nomJoueur': nom_joueur, 'nomsJoueurs': noms_joueurs}, broadcast=True)
 
+        
+@socketio.on('rejouer')
+def handle_rejouer():
+    global lettres_globales, mots_joueurs, noms_joueurs
+    # Réinitialise les variables globales
+    lettres_globales = tirernlettre(8)
+    mots_joueurs = []
 
-
-
+    # Émet un événement pour informer les clients de la réinitialisation
+    emit('rejouer', {"lettres": lettres_globales, "mots_joueurs": mots_joueurs, "noms_joueurs": noms_joueurs})
 
 
 if __name__ == '__main__':
