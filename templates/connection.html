@@ -8,13 +8,38 @@
 </head>
 <body class="d-flex justify-content-center align-items-center min-vh-100">
     <div id="tkt" class="container mt-5 text-center">
-        <h1>Connection</h1>
+        <h1>CONNEXION</h1>
         <input type="text" id="nom" placeholder="Votre Pseudo">
-        <button type="button" onclick="entrerDansLaPartie()" id="entrer" class="mt-3">Rejoindre</button>
-        <h6 class="mt-5">Joueurs :</h6>
+        <button type="button" id="envoi" onclick="entrerDansLaPartie()" id="entrer" class="mt-3">Rejoindre</button>
+        <h6 class="mt-5"><b>Joueurs :</b></h6>
         <ul id="playerList"></ul>
         <p id="statuts"></p>
     </div>
+
+    <style>
+
+        #playerList {
+            list-style-type: none; /* Retire les puces */
+            padding: 0;
+        }
+    
+        #nom {
+            border-radius: 10px;
+        }
+        #envoi {
+            background-color: #356047; /* Vert foncé */
+            color: #fdf5d4; /* Jaunâtre */
+            border: none;
+            border-radius: 5px; /* Coins arrondis */
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre */
+            font-weight: bold;
+            padding: 3px 20px;
+            cursor: pointer;
+          }
+          #envoi:hover {
+            background-color: #2d4e3b; /* Un peu plus foncé au survol */
+          }
+        </style>
 
     <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
 
