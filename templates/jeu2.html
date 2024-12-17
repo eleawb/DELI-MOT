@@ -233,13 +233,19 @@
         }
 
         function piocherCarte() {
-            if (pioche) {
-                console.log("JE SUIS LA")
-                socket.emit("pioche")
-            }
+            if (numJoueur == tourCourant) {
+                if (pioche) {
+                    console.log("JE SUIS LA")
+                    socket.emit("pioche", parseInt(numJoueur))
+                }
 
+                else {
+                    throw new Error("Il n y a plus de carte dans la pioche")
+                }
+            }
             else {
-                throw new Error("Il n y a plus de carte dans la pioche")
+                document.getElementById("remarque").innerHTML = "Ce n'est pas votre tours, patientez !!!"
+
             }
         }
 
@@ -267,15 +273,15 @@
 
         function dragCartes(card) {
             //permet de pouvoir drag une cartes
-            if (numJoueur == document.getElementById("numTour")) {
-                card.addEventListener("mousedown", (e) => {
-                    joueurJoue = true
-                    console.log("LA SOURIS : ", e)
-                    offsetX = e.pageX - card.getBoundingClientRect().left; //getBoundingClientRect() donne la hitbox de l'élément html
-                    offsetY = e.pageY - card.getBoundingClientRect().top;
-                    card.style.cursor = "grabbing";
+            card.addEventListener("mousedown", (e) => {
+                joueurJoue = true
+                console.log("LA SOURIS : ", e)
+                offsetX = e.pageX - card.getBoundingClientRect().left; //getBoundingClientRect() donne la hitbox de l'élément html
+                offsetY = e.pageY - card.getBoundingClientRect().top;
+                card.style.cursor = "grabbing";
 
-                    const onMouseMove2 = (e) => {
+                const onMouseMove2 = (e) => {
+                    if (numJoueur == tourCourant) {
                         verifZoneVide()
                         const containerRect = card.offsetParent.getBoundingClientRect();
                         card.style.position = "absolute";
@@ -285,78 +291,22 @@
                         card.style.top = `${e.clientY - offsetY - containerRect.top}px`;
                         //console.log("CARTE HITBOX : ", card.getBoundingClientRect());
                     }
-                    const onMouseUp2 = (e) => { //2ND SOUCIS ICI
-                        document.removeEventListener("mousemove", onMouseMove);
-                        card.style.cursor = "grab"; // Réinitialise le curseur ici
-                        let rectCard = card.getBoundingClientRect();
-                        let dansZone = false
-                        console.log("COUPS : ", coups)
-                        console.log("PEUT METTRE PARTOUT : ", peutMettrePartout)
-                        if (peutMettrePartout) {
-                            tabZone.forEach((targetC, targetIndex) => {
-                                //pour chaque zone
-                                if (!dansZone) {
-                                    let rectTarget = targetC.getBoundingClientRect();
-                                    // Vérifie si la carte est dans la zone cible
-                                    console.log("CARTE (%d,%d,%d,%d) & TARGET (%d,%d,%d,%d) : CONSTAT : (%d,%d,%d,%d)", rectCard.left, rectCard.right, rectCard.top, rectCard.bottom, rectTarget.left, rectTarget.right, rectTarget.top, rectTarget.bottom, rectCard.left > rectTarget.left, rectCard.right < rectTarget.right, rectCard.top > rectTarget.top, rectCard.bottom < rectTarget.bottom)
-                                    if (
-                                        rectCard.left > rectTarget.left &&
-                                        rectCard.right < rectTarget.right &&
-                                        rectCard.top > rectTarget.top &&
-                                        rectCard.bottom < rectTarget.bottom
-                                    ) {
-                                        // Trouve l'élément de la zone cible le plus proche
-                                        console.log("YASIR REGARDE : ", Array.from(targetC.children)[0].className)
-                                        peutMettrePartout = false
-                                        statutCoup = { nb: coups, zoneIndex: targetIndex, nbLettresAvCoups: Array.from(targetC.children).length, zone: targetC }
-                                        dansZone = true
-                                        if (Array.from(targetC.children)[0].className.split(' ')[0] != "letter-card-placer") {
-                                            console.log("JE SUIS RENTRE")
-                                            let targetChild = Array.from(targetC.children).find(child => {
-                                                let rectChild = child.getBoundingClientRect();
-                                                console.log("sourisX : %d & enfantX : %d", e.clientX, rectChild.right)
-                                                return e.clientX < rectChild.right;
-                                            });
+                    else {
+                        document.getElementById("remarque").innerHTML = "Ce n'est pas votre tours, patientez !!!"
 
-                                            // Insère la carte à la bonne position
-                                            if (targetChild) {
-                                                targetC.insertBefore(card, targetChild);
-                                            } else {
-                                                targetC.appendChild(card);
-                                            }
-                                            card.style.position = "static";
-                                            let letter = card.textContent
-                                            console.log("tabMot", tabMot)
-                                            console.log("index : ", targetIndex)
-
-                                            tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                            checkTargetArea(targetC, targetIndex);
-                                        }
-                                        else {
-                                            targetC.removeChild(Array.from(targetC.children)[0])
-                                            targetC.appendChild(card)
-                                            card.style.position = "static";
-                                            let letter = card.textContent
-                                            tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                            checkTargetArea(targetC, targetIndex);
-                                        }
-                                    } else {
-                                        // Remet la carte à sa position initiale
-                                        //remet la carte dans sa zone
-                                        card.style.position = "static";
-                                        cardsContainerPerso.appendChild(card);
-                                        removeFromWord(card, targetC);
-                                    }
-
-
-                                }
-                            })
-                            document.removeEventListener("mouseup", onMouseUp2);
-                        }
-                        else {
+                    }
+                }
+                const onMouseUp2 = (e) => { //2ND SOUCIS ICI
+                    document.removeEventListener("mousemove", onMouseMove2);
+                    card.style.cursor = "grab"; // Réinitialise le curseur ici
+                    let rectCard = card.getBoundingClientRect();
+                    let dansZone = false
+                    console.log("COUPS : ", coups)
+                    console.log("PEUT METTRE PARTOUT : ", peutMettrePartout)
+                    if (peutMettrePartout) {
+                        tabZone.forEach((targetC, targetIndex) => {
+                            //pour chaque zone
                             if (!dansZone) {
-                                console.log("tabZone[statutCoup.zoneIndex] : ", tabZone[statutCoup.zoneIndex])
-                                targetC = tabZone[statutCoup.zoneIndex]
                                 let rectTarget = targetC.getBoundingClientRect();
                                 // Vérifie si la carte est dans la zone cible
                                 console.log("CARTE (%d,%d,%d,%d) & TARGET (%d,%d,%d,%d) : CONSTAT : (%d,%d,%d,%d)", rectCard.left, rectCard.right, rectCard.top, rectCard.bottom, rectTarget.left, rectTarget.right, rectTarget.top, rectTarget.bottom, rectCard.left > rectTarget.left, rectCard.right < rectTarget.right, rectCard.top > rectTarget.top, rectCard.bottom < rectTarget.bottom)
@@ -368,10 +318,11 @@
                                 ) {
                                     // Trouve l'élément de la zone cible le plus proche
                                     console.log("YASIR REGARDE : ", Array.from(targetC.children)[0].className)
-                                    coups++
+                                    peutMettrePartout = false
+                                    statutCoup = { nb: coups, zoneIndex: targetIndex, nbLettresAvCoups: Array.from(targetC.children).length, zone: targetC }
+                                    dansZone = true
                                     if (Array.from(targetC.children)[0].className.split(' ')[0] != "letter-card-placer") {
-                                        statutCoup["coups"] = coups
-                                        dansZone = true
+                                        console.log("JE SUIS RENTRE")
                                         let targetChild = Array.from(targetC.children).find(child => {
                                             let rectChild = child.getBoundingClientRect();
                                             console.log("sourisX : %d & enfantX : %d", e.clientX, rectChild.right)
@@ -386,25 +337,23 @@
                                         }
                                         card.style.position = "static";
                                         let letter = card.textContent
+                                        console.log("tabMot", tabMot)
+                                        console.log("index : ", targetIndex)
 
-                                        tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                        checkTargetArea(targetC, statutCoup.zoneIndex);
+                                        tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                        checkTargetArea(targetC, targetIndex);
                                     }
                                     else {
                                         targetC.removeChild(Array.from(targetC.children)[0])
                                         targetC.appendChild(card)
                                         card.style.position = "static";
                                         let letter = card.textContent
-                                        tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                        checkTargetArea(targetC, statutCoup.zoneIndex);
+                                        tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                        checkTargetArea(targetC, targetIndex);
                                     }
                                 } else {
                                     // Remet la carte à sa position initiale
                                     //remet la carte dans sa zone
-                                    console.log(card.parentElement.id, statutCoup.zone)
-                                    if (Array.from(statutCoup.zone.children).length == statutCoup.nbLettresAvCoups) {
-                                        peutMettrePartout = true
-                                    }
                                     card.style.position = "static";
                                     cardsContainerPerso.appendChild(card);
                                     removeFromWord(card, targetC);
@@ -412,19 +361,78 @@
 
 
                             }
+                        })
+                        document.removeEventListener("mouseup", onMouseUp2);
+                    }
+                    else {
+                        if (!dansZone) {
+                            console.log("tabZone[statutCoup.zoneIndex] : ", tabZone[statutCoup.zoneIndex])
+                            targetC = tabZone[statutCoup.zoneIndex]
+                            let rectTarget = targetC.getBoundingClientRect();
+                            // Vérifie si la carte est dans la zone cible
+                            console.log("CARTE (%d,%d,%d,%d) & TARGET (%d,%d,%d,%d) : CONSTAT : (%d,%d,%d,%d)", rectCard.left, rectCard.right, rectCard.top, rectCard.bottom, rectTarget.left, rectTarget.right, rectTarget.top, rectTarget.bottom, rectCard.left > rectTarget.left, rectCard.right < rectTarget.right, rectCard.top > rectTarget.top, rectCard.bottom < rectTarget.bottom)
+                            if (
+                                rectCard.left > rectTarget.left &&
+                                rectCard.right < rectTarget.right &&
+                                rectCard.top > rectTarget.top &&
+                                rectCard.bottom < rectTarget.bottom
+                            ) {
+                                // Trouve l'élément de la zone cible le plus proche
+                                console.log("YASIR REGARDE : ", Array.from(targetC.children)[0].className)
+                                coups++
+                                if (Array.from(targetC.children)[0].className.split(' ')[0] != "letter-card-placer") {
+                                    statutCoup["coups"] = coups
+                                    dansZone = true
+                                    let targetChild = Array.from(targetC.children).find(child => {
+                                        let rectChild = child.getBoundingClientRect();
+                                        console.log("sourisX : %d & enfantX : %d", e.clientX, rectChild.right)
+                                        return e.clientX < rectChild.right;
+                                    });
+
+                                    // Insère la carte à la bonne position
+                                    if (targetChild) {
+                                        targetC.insertBefore(card, targetChild);
+                                    } else {
+                                        targetC.appendChild(card);
+                                    }
+                                    card.style.position = "static";
+                                    let letter = card.textContent
+
+                                    tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                    checkTargetArea(targetC, statutCoup.zoneIndex);
+                                }
+                                else {
+                                    targetC.removeChild(Array.from(targetC.children)[0])
+                                    targetC.appendChild(card)
+                                    card.style.position = "static";
+                                    let letter = card.textContent
+                                    tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                    checkTargetArea(targetC, statutCoup.zoneIndex);
+                                }
+                            } else {
+                                // Remet la carte à sa position initiale
+                                //remet la carte dans sa zone
+                                console.log(card.parentElement.id, statutCoup.zone)
+                                if (Array.from(statutCoup.zone.children).length == statutCoup.nbLettresAvCoups) {
+                                    peutMettrePartout = true
+                                }
+                                card.style.position = "static";
+                                cardsContainerPerso.appendChild(card);
+                                removeFromWord(card, targetC);
+                            }
+
 
                         }
-                    };
-                    envoi()
-                    document.addEventListener("mousemove", onMouseMove2);
-                    document.addEventListener("mouseup", onMouseUp2);
-                    //code qui verif si y a pas une zone vide
-                })
-            }
-            else {
-                document.getElementById("remarque").innerHTML = "Ce n'est pas votre tours, patientez !!!"
 
-            }
+                    }
+                };
+                envoi()
+                document.addEventListener("mousemove", onMouseMove2);
+                document.addEventListener("mouseup", onMouseUp2);
+                //code qui verif si y a pas une zone vide
+            })
+
+
         }
 
         function verifZoneVide() {
@@ -559,162 +567,169 @@
 
         function dragDisplayCardsPerso(card, letter) {
             console.log("DIFFERENCE", numJoueur, tourCourant)
-            if (numJoueur == tourCourant) {
-                card.addEventListener("mousedown", (e) => {
-                    console.log("LA SOURIS : ", e)
-                    offsetX = e.clientX - card.getBoundingClientRect().left;
-                    offsetY = e.clientY - card.getBoundingClientRect().top;
-                    card.style.cursor = "grabbing";
 
-                    const onMouseMove = (e) => { //pb réglé V
+            card.addEventListener("mousedown", (e) => {
+
+                console.log("LA SOURIS : ", e)
+                offsetX = e.clientX - card.getBoundingClientRect().left;
+                offsetY = e.clientY - card.getBoundingClientRect().top;
+                card.style.cursor = "grabbing";
+
+                const onMouseMove = (e) => { //pb réglé V
+                    if (numJoueur == tourCourant) {
                         const containerRect = card.offsetParent.getBoundingClientRect();
                         card.style.position = "absolute";
                         card.style.zIndex = "1000";
                         card.style.left = `${e.clientX - offsetX - containerRect.left}px`;
                         // Get container's bounding rectangle
                         card.style.top = `${e.clientY - offsetY - containerRect.top}px`;
-                        //console.log("CARTE HITBOX : ", card.getBoundingClientRect());
-                    };
+                    }
+                    else {
+                        document.getElementById("remarque").innerHTML = "Ce n'est pas votre tours, patientez !!!"
+                    }
+                    //console.log("CARTE HITBOX : ", card.getBoundingClientRect());
+                };
 
-                    const onMouseUp = (e) => {
-                        document.removeEventListener("mousemove", onMouseMove);
-                        card.style.cursor = "grab"; // Réinitialise le curseur ici
-                        const rectCard = card.getBoundingClientRect();
-                        let dansZone = false
-                        if (peutMettrePartout) {
-                            tabZone.forEach((targetC, targetIndex) => {
-                                if (!dansZone) {
-                                    let rectTarget = targetC.getBoundingClientRect();
-
-
-                                    // Vérifie si la carte est dans la zone cible
-                                    console.log("CARTE (%d,%d,%d,%d) & TARGET (%d,%d,%d,%d) : CONSTAT : (%d,%d,%d,%d)", rectCard.left, rectCard.right, rectCard.top, rectCard.bottom, rectTarget.left, rectTarget.right, rectTarget.top, rectTarget.bottom, rectCard.left > rectTarget.left, rectCard.right < rectTarget.right, rectCard.top > rectTarget.top, rectCard.bottom < rectTarget.bottom)
-                                    if (
-                                        rectCard.left > rectTarget.left &&
-                                        rectCard.right < rectTarget.right &&
-                                        rectCard.top > rectTarget.top &&
-                                        rectCard.bottom < rectTarget.bottom + 30 //La condition est passée 
-                                    ) {
-                                        peutMettrePartout = false
-                                        dansZone = true
-                                        statutCoup = { nb: coups, zoneIndex: targetIndex, nbLettresAvCoups: Array.from(targetC.children).length, zone: targetC }
-                                        if (Array.from(targetC.children)[0].className.split(' ')[0] != "letter-card-placer") {
-                                            console.log("JE SUIS RENTRE")
-                                            // Trouve l'élément de la zone cible le plus proche
-                                            console.log("Tous les enfants de la zone : ", targetC.children)
-                                            let targetChild = Array.from(targetC.children).find(child => {
-                                                let rectChild = child.getBoundingClientRect();
-                                                console.log("sourisX : %d & enfantX : %d", e.clientX, rectChild.right)
-                                                return e.clientX < rectChild.right;
-                                            });
-                                            console.log("LES ENFANTS A DROITE : ", targetChild)
-                                            console.log("TARGET : ", targetC)
-
-                                            // Insère la carte à la bonne positions
-                                            if (targetChild) {
-                                                targetC.insertBefore(card, targetChild);
-                                            } else
-                                                targetC.appendChild(card);
-
-                                            card.style.position = "static";
-                                            tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                            checkTargetArea(targetC, targetIndex);
-                                        }
-                                        else {
-                                            statutCoup[nbLettresAvCoups] = 0
-                                            targetC.removeChild(Array.from(targetC.children)[0])
-                                            targetC.appendChild(card)
-                                            card.style.position = "static";
-                                            let letter = card.textContent
-                                            tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                            checkTargetArea(targetC, targetIndex);
-                                        }
-                                    } else {
-                                        console.log("JE SUIS PAS RENTRE")
-                                        // Remet la carte à sa position initiale
-                                        card.style.position = "static";
-                                        cardsContainerPerso.appendChild(card);
-                                        removeFromWord(card, targetC, targetIndex);
-                                    }
-
-
-                                    document.removeEventListener("mouseup", onMouseUp);
-                                }
-                            })
-                            envoi()
-                            verifZoneVide()
-                        }
-                        else {
+                const onMouseUp = (e) => {
+                    document.removeEventListener("mousemove", onMouseMove);
+                    card.style.cursor = "grab"; // Réinitialise le curseur ici
+                    const rectCard = card.getBoundingClientRect();
+                    let dansZone = false
+                    if (peutMettrePartout) {
+                        tabZone.forEach((targetC, targetIndex) => {
                             if (!dansZone) {
-                                console.log("tabZone[statutCoup.zoneIndex] : ", tabZone[statutCoup.zoneIndex])
-                                targetC = tabZone[statutCoup.zoneIndex]
                                 let rectTarget = targetC.getBoundingClientRect();
+
+
                                 // Vérifie si la carte est dans la zone cible
                                 console.log("CARTE (%d,%d,%d,%d) & TARGET (%d,%d,%d,%d) : CONSTAT : (%d,%d,%d,%d)", rectCard.left, rectCard.right, rectCard.top, rectCard.bottom, rectTarget.left, rectTarget.right, rectTarget.top, rectTarget.bottom, rectCard.left > rectTarget.left, rectCard.right < rectTarget.right, rectCard.top > rectTarget.top, rectCard.bottom < rectTarget.bottom)
                                 if (
                                     rectCard.left > rectTarget.left &&
                                     rectCard.right < rectTarget.right &&
                                     rectCard.top > rectTarget.top &&
-                                    rectCard.bottom < rectTarget.bottom
+                                    rectCard.bottom < rectTarget.bottom + 30 //La condition est passée 
                                 ) {
-                                    // Trouve l'élément de la zone cible le plus proche
-                                    console.log("YASIR REGARDE : ", Array.from(targetC.children)[0].className)
-                                    coups++
+                                    peutMettrePartout = false
+                                    dansZone = true
+                                    statutCoup = { nb: coups, zoneIndex: targetIndex, nbLettresAvCoups: Array.from(targetC.children).length, zone: targetC }
+                                    console.log("STATUT COUP : ", statutCoup)
                                     if (Array.from(targetC.children)[0].className.split(' ')[0] != "letter-card-placer") {
-                                        statutCoup["coups"] = coups
-                                        dansZone = true
+                                        console.log("JE SUIS RENTRE")
+                                        // Trouve l'élément de la zone cible le plus proche
+                                        console.log("Tous les enfants de la zone : ", targetC.children)
                                         let targetChild = Array.from(targetC.children).find(child => {
                                             let rectChild = child.getBoundingClientRect();
                                             console.log("sourisX : %d & enfantX : %d", e.clientX, rectChild.right)
                                             return e.clientX < rectChild.right;
                                         });
+                                        console.log("LES ENFANTS A DROITE : ", targetChild)
+                                        console.log("TARGET : ", targetC)
 
-                                        // Insère la carte à la bonne position
+                                        // Insère la carte à la bonne positions
                                         if (targetChild) {
                                             targetC.insertBefore(card, targetChild);
-                                        } else {
+                                        } else
                                             targetC.appendChild(card);
-                                        }
-                                        card.style.position = "static";
-                                        let letter = card.textContent
 
-                                        tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                        checkTargetArea(targetC, statutCoup.zoneIndex);
+                                        card.style.position = "static";
+                                        tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                        checkTargetArea(targetC, targetIndex);
                                     }
                                     else {
+                                        statutCoup[nbLettresAvCoups] = 0
                                         targetC.removeChild(Array.from(targetC.children)[0])
                                         targetC.appendChild(card)
                                         card.style.position = "static";
                                         let letter = card.textContent
-                                        tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
-                                        checkTargetArea(targetC, statutCoup.zoneIndex);
+                                        tabMot[targetIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                        checkTargetArea(targetC, targetIndex);
                                     }
                                 } else {
+                                    console.log("JE SUIS PAS RENTRE")
                                     // Remet la carte à sa position initiale
-                                    //remet la carte dans sa zone
-                                    console.log(card.parentElement.id, statutCoup.zone)
-                                    if (Array.from(statutCoup.zone.children).length == statutCoup.nbLettresAvCoups) {
-                                        peutMettrePartout = true
-                                    }
                                     card.style.position = "static";
                                     cardsContainerPerso.appendChild(card);
-                                    removeFromWord(card, targetC);
+                                    removeFromWord(card, targetC, targetIndex);
                                 }
 
 
+                                document.removeEventListener("mouseup", onMouseUp);
+                            }
+                        })
+                        envoi()
+                        verifZoneVide()
+                    }
+                    else {
+                        if (!dansZone) {
+                            console.log("tabZone[statutCoup.zoneIndex] : ", tabZone[statutCoup.zoneIndex])
+                            targetC = tabZone[statutCoup.zoneIndex]
+                            let rectTarget = targetC.getBoundingClientRect();
+                            // Vérifie si la carte est dans la zone cible
+                            console.log("CARTE (%d,%d,%d,%d) & TARGET (%d,%d,%d,%d) : CONSTAT : (%d,%d,%d,%d)", rectCard.left, rectCard.right, rectCard.top, rectCard.bottom, rectTarget.left, rectTarget.right, rectTarget.top, rectTarget.bottom, rectCard.left > rectTarget.left, rectCard.right < rectTarget.right, rectCard.top > rectTarget.top, rectCard.bottom < rectTarget.bottom)
+                            if (
+                                rectCard.left > rectTarget.left &&
+                                rectCard.right < rectTarget.right &&
+                                rectCard.top > rectTarget.top &&
+                                rectCard.bottom < rectTarget.bottom
+                            ) {
+                                // Trouve l'élément de la zone cible le plus proche
+                                console.log("YASIR REGARDE : ", Array.from(targetC.children)[0].className)
+                                coups++
+                                if (Array.from(targetC.children)[0].className.split(' ')[0] != "letter-card-placer") {
+                                    statutCoup["coups"] = coups
+                                    dansZone = true
+                                    let targetChild = Array.from(targetC.children).find(child => {
+                                        let rectChild = child.getBoundingClientRect();
+                                        console.log("sourisX : %d & enfantX : %d", e.clientX, rectChild.right)
+                                        return e.clientX < rectChild.right;
+                                    });
+
+                                    // Insère la carte à la bonne position
+                                    if (targetChild) {
+                                        targetC.insertBefore(card, targetChild);
+                                    } else {
+                                        targetC.appendChild(card);
+                                    }
+                                    card.style.position = "static";
+                                    let letter = card.textContent
+
+                                    tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                    checkTargetArea(targetC, statutCoup.zoneIndex);
+                                }
+                                else {
+                                    targetC.removeChild(Array.from(targetC.children)[0])
+                                    targetC.appendChild(card)
+                                    card.style.position = "static";
+                                    let letter = card.textContent
+                                    tabMot[statutCoup.zoneIndex].push({ letter, card }); // Ajoute la lettre et sa référence au tableau
+                                    checkTargetArea(targetC, statutCoup.zoneIndex);
+                                }
+                            } else {
+                                // Remet la carte à sa position initiale
+                                //remet la carte dans sa zone
+                                console.log(card.parentElement.id, statutCoup.zone)
+                                if (Array.from(statutCoup.zone.children).length == statutCoup.nbLettresAvCoups) {
+                                    peutMettrePartout = true
+                                }
+                                card.style.position = "static";
+                                cardsContainerPerso.appendChild(card);
+                                removeFromWord(card, targetC);
                             }
 
-                        
-                        }
-                    };
 
-                    document.addEventListener("mousemove", onMouseMove);
-                    document.addEventListener("mouseup", onMouseUp);
-                });
-            }
-            else {
-                document.getElementById("remarque").innerHTML = "Ce n'est pas votre tours, patientez !!!"
-            }
+                        }
+
+
+                    }
+                };
+
+
+
+                document.addEventListener("mousemove", onMouseMove);
+                document.addEventListener("mouseup", onMouseUp);
+            });
+
+
         }
 
         function displayCardsPerso() {
@@ -813,12 +828,13 @@
         })
 
         socket.on("motValide", data => {
-            console.log("%s est valide ",data)
+            peutMettrePartout = true
+            console.log("%s est valide ", data)
             let tabL = Array.from(statutCoup.zone.children)
             tabL.forEach(carte => {
                 //les cartes déplacées sont intouchables
                 carteNouv = carte.cloneNode(true)
-                carte.parentNode.replaceChild(carteNouv,carte)
+                carte.parentNode.replaceChild(carteNouv, carte)
                 //tours à quelqu'un d'autre, uniquement ce gars peut jouer
             })
         })
@@ -846,7 +862,9 @@
                 let mot = Array.from(statutCoup.zone.children)
                     .map(card => card.textContent)
                     .join("");
-                socket.emit("validerMot", mot, parseInt(numJoueur))
+                console.log("STATUECOUP", statutCoup)
+                console.log("Array.from(statutCoup.zone.children)", Array.from(statutCoup.zone.children).map(card => card.textContent))
+                socket.emit("validerMot", { 'mot': mot, 'numJoueur': parseInt(numJoueur), 'statutCoupFils': tabMot[statutCoup.zoneIndex], 'indexZone': statutCoup.zoneIndex })
             }
         }
 
@@ -861,12 +879,28 @@
             document.getElementById("present").innerHTML = "C'est le tour du joueur : "
             document.getElementById("numTour").innerHTML = data
             tourCourant = data
+            console.log("TOURCOURANT", tourCourant)
 
         })
 
         socket.on("motPasValide", data => {
-            console.log("%s pas valide ",data)
+            console.log("%s pas valide ", data)
             document.getElementById("remarque").innerHTML = "Votre tentative n'est pas valide."
+        })
+
+        socket.on("montreMot", data => {
+            console.log("MONTRE MOT : ", data)
+            //tabZone[data.statutCoups] faut qui devienne data.statuCoups.zone
+            tabZone[data.indexZone].innerHTML = ""
+            console.log("tabZone[data.indexZone]", tabZone[data.indexZone])
+            for (let i = 0; i < data.mot.length; i++) {
+                console.log("LETTRE : ", data.mot.charAt(i))
+                let carte = document.createElement("div")
+                carte.textContent = data.mot.charAt(i)
+                carte.className = "letter-card justify-content-center"
+                tabZone[data.indexZone].appendChild(carte)
+            }
+
         })
 
         //submitButton.addEventListener("click", envoi);
