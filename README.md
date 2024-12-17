@@ -15,9 +15,9 @@ ETTAHIRI Manal
 
 ## Lancement du serveur
 
-* Client graphique : le serveur se lance avec la commande ```python app.py```, puis le terminal nous donne l'adresse à laquelle aller pour lancer le client graphique sur le navigateur ( il suffit de connecter 2 personnes pour la démo ). 
+* **Client graphique :** le serveur se lance avec la commande ```python app.py```, puis le terminal nous donne l'adresse à laquelle aller pour lancer le client graphique sur le navigateur ( il suffit de connecter 2 personnes pour la démo ). 
 
-* Client texte (pour Mot le plus long) : il suffit, après avoir lancé le serveur, de lancer le client texte avec la commande ```python client-texte.py``` dans un autre terminal (toujours dans le même dossier).
+* **Client texte (pour Mot le plus long) :** il suffit, après avoir lancé le serveur, de lancer le client texte avec la commande ```python client-texte.py``` dans un autre terminal (toujours dans le même dossier).
 
 ## Améliorations en cours
 
@@ -27,6 +27,11 @@ Actuellement, le problème rencontré est sur le fetch du nombre de lettres qui 
 
 * Bouton "Rejouer"
 
-* Les algos pour le système de points de la phase 3 sont implantés, mais nous n'avons pas encore eu le temps de travailler sur ce thème Scrabble.
+* Système de manche et de score pour désigner le premier joueur arrivant à 50 points.
 
-* Carte Action à faire
+
+* Les algos pour le système de points de la phase 3 sont crées et fonctionnels, mais nous n'avons pas encore eu le temps de les implémenter pour le mode de jeu Scrabble.
+
+* Cartes Action à faire
+
+* Concernant Opti'mot, l'interface graphique a été implémentée ainsi que le système tour par tour, le système de pioche, l'ajout de ligne, l'intercalage de lettre.
