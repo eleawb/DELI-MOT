@@ -1,17 +1,11 @@
 # projetProgGroupe19
 
 WEBER Eléa
-
 &nbsp;
-
 BAEZA Kelian
-
 &nbsp;
-
 AL YOUSSFI Yasir
-
 &nbsp;
-
 ETTAHIRI Manal
 
 # Lancement du serveur
