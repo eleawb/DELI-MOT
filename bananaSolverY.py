@@ -69,26 +69,47 @@ def motoptiAvecL(tirage,l):
 def bananaSolver(tirage) :
     print("tirage : ",tirage)
     motOpti = motopti(tirage) #trouver le mot optimale avec ces lettres #sa LONGUEUR DEVIENT LA LARGEUR
-    print("motOpti : ",motOpti)
+    print("motOpti : "+motOpti+" de taille : ",len(motOpti))
     motTrouve = False
+    finito = False
     tirageRestant = tirage.copy()
     n = len(motOpti)
     i = 0
-    while len(tirageRestant) != 0 and i < n :
-        l = motOpti[i]
-        tirageRestant.remove(l) #IL faut enlever toutes les lettres des autres lettres 
-        motOptiL = motoptiAvecL(tirageRestant,l)
-        print("tirage : ",tirageRestant)
-        print("motOpti avec "+l+" : "+motOptiL)
-        if len(motOptiL) > 1 :
-            motTrouve = True
+    l = motOpti[i]
+    for lettre in motOpti:
+        if lettre in tirageRestant:
+            tirageRestant.remove(lettre)#IL faut enlever toutes les lettres des autres lettres 
+    #print("tirage restant : ",tirageRestant)
+    while not finito :
+        #print("not finito")
+        while len(tirageRestant) != 0 and i < n and not motTrouve :
+            l = motOpti[i]
+            motOptiL = motoptiAvecL(tirageRestant,l)
+            if len(motOptiL) > 1 :
+                motTrouve = True
+                print("tirage restant : ",tirageRestant)
+                print("motOpti avec "+l+" : "+motOptiL)
+
+            #n = len(motOpti)
+            #print("tirage : ",tirageRestant)
+            i+=1
+        #print("taille du tirage restant : ",len(tirageRestant))
+        if len(tirageRestant)== 0 :
+            finito = True
         else :
-            tirageRestant.append(l)
-        i+=1
-        #mot opti en fonction d'une lettre et des mots sans cette lettre
+            if motTrouve :
+                motOpti = motOptiL
+                for lettre in motOpti:
+                    if lettre in tirageRestant:
+                        tirageRestant.remove(lettre)
+                i = 0
+                n = len(motOpti)
+                motTrouve = False
+            else :
+                print("PLUS RIEN")
+                finito = True
 
 
 
-
-tirage = tirernlettre(8)
+tirage = tirernlettre(40)
 bananaSolver(tirage)

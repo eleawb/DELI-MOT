@@ -324,11 +324,11 @@ def bananaS():
 def validerMotBS(tabMots):
     boolRep = True
     for mot in tabMots['H'] :
-        if len(mot)>1 and " " not in mot: 
+        if len(mot)>1 : 
             print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
             boolRep = boolRep & motdansledico(mot)
     for mot in tabMots['V'] :
-        if len(mot)>1 and " " not in mot:
+        if len(mot)>1 :
             print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
             boolRep = boolRep & motdansledico(mot)
     print("boolRep ETAT FINALE : ",boolRep)
