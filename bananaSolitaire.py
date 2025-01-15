@@ -305,19 +305,29 @@ def tirernlettreB(n,tab):
 
 
 regime = tirernlettreB(144,lettresB) #le deck
+mainBC = enleverNLettres(regime,21)
 
 
 print("REGIME : ",regime)
+print("MAINBC : ",mainBC)
 
 @app.route('/lettresBS')
 def lettresBS():
     return jsonify({"letters" : regime})
 
-
+@app.route('/lettresBC')
+def lettresBC():
+    return jsonify({"letters" : regime,"mainBC":mainBC})
 
 @app.route('/bananaS')
 def bananaS():
     return render_template('bananaS.html')
+
+
+@app.route('/bananaC')
+def bananaC():
+    return render_template('bananaC.html')
+
 
 @socketio.on("validerMotBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale

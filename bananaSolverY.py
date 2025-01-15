@@ -59,48 +59,157 @@ def motoptiAvecL(tirage,l):
                 l2.append(v)
             if lettredansmot(l2, limots[i]):
                 res = limots[i]
-        i += 1    
-    return res
+        i += 1 
+    pos = res.find(l) 
+    print("RES : ",res) ; print("L : ",l)  
+    return res,pos
 
+def motoptiAvecLConditions(tirage,l,tabCond):
+    res = ""
+    i = 0
+    while i < (len(limots) - 1):
+        if len(limots[i]) > len(res) and len(limots[i]) <= len(tirage) and l in limots[i] and limots[i] not in tabCond :
+            l2 = []
+            for v in tirage:
+                l2.append(v)
+            if lettredansmot(l2, limots[i]):
+                res = limots[i]
+        i += 1 
+    pos = res.find(l) 
+    print("RES : ",res) ; print("L : ",l)  
+    return res,pos
 
 class BananaSolver :
     def __init__(self,n,optiMot):
-        self.grille = [['*' for i in range(n)] for i in range (n)]
+        self.grille = [['*' for i in range(n)] for i in range (n*2)] #pour l'instant mais ça serait mieux dynamique
         self.largeur = n
-        self.milieu = math.floor(n/2)
+        self.milieu = math.floor(n)
         self.grille[self.milieu] = list(optiMot)
 
 
 
     def affichage(self):
         print("[")
-        for i in range (self.largeur):
+        for i in range (self.largeur*2):
             print("\t");print(self.grille[i]) 
         print("]")
 
-    def ajouterMot(self,lettre,indiceLettre,sensAncienMot,indiceMot,ancienMot,nouveauMot):
+    def ajouterMot(self,lettre,indiceLettreAncienMot,indiceLettreNouveauMot,sensAncienMot,indiceMot,ancienMot,nouveauMot,ligneLettreAncienMot,colonneLettreAncienMot,ligneAncienMot,colonneAncienMot):
         '''
         ajoute un mot sur les bases de l'ancien mot qui était dans le sens à partir d'une lettre
         renvoie l'indice du mot placé
         '''
         if sensAncienMot == 'horizontale':
-            if self.grille[indiceMot][indiceLettre] != lettre:
-                return -1
+            if self.grille[ligneLettreAncienMot][colonneLettreAncienMot] != lettre:
+                print("LETTRE COMP : ",self.grille[ligneLettreAncienMot][colonneLettreAncienMot])
+                print("1")
+                return -1,-1
         elif sensAncienMot == 'verticale':
-            if self.grille[indiceLettre][indiceMot] != lettre:
-                return -1
-        if sensAncienMot == 'horizontale':  
+            if self.grille[ligneLettreAncienMot][colonneLettreAncienMot] != lettre:
+                #print("2")
+                return -1,-2
+        if sensAncienMot == 'horizontale':
+
+            #donc on va le mettre en verticale le nouveau
+            #faudrait d'abord voir si toute la longueur est possibles
+            print("LETTRE ;) : ",nouveauMot[indiceLettreNouveauMot-1])
+            print("INDICE LETTRE : ",indiceLettreNouveauMot)
+            if (indiceLettreNouveauMot>=1) :
+                if (colonneLettreAncienMot<indiceLettreNouveauMot) :
+                    print("COLONNE LETTRE : ",colonneLettreAncienMot) ; print("INDICE MOT : ",indiceLettreNouveauMot)
+                    return -1,-10
+
+                print("mot à écrire : ",nouveauMot[:indiceLettreNouveauMot])
+                for i in range(1,indiceLettreNouveauMot+1):
+                    print("LETTRE : ",nouveauMot[indiceLettreNouveauMot-i]," POS :",indiceMot-i,indiceLettreAncienMot)
+                    if self.grille[indiceMot-i][indiceLettreAncienMot] != '*' :#and self.grille[i][indiceLettre] != nouveauMot[i]:
+                        for j in range(i,1,-1): #on efface l'opération
+                            self.grille[indiceMot-j][indiceLettreAncienMot] = '*'
+                        print("3")
+                        return -1,-3
+                    self.grille[indiceMot-i][indiceLettreAncienMot] = nouveauMot[indiceLettreNouveauMot-i]
+                    #self.affichage()
+                print("LE RESTE DU MOT : ",nouveauMot[indiceLettreNouveauMot+1:])
+                if len(nouveauMot[indiceLettreNouveauMot:])>0 :
+                    for i in range (1,len(nouveauMot[indiceLettreNouveauMot+1:])+1):
+                        print("LETTRE : ",nouveauMot[indiceLettreNouveauMot+i],"POS : ",indiceMot+i,indiceLettreAncienMot)
+                        if self.grille[indiceMot+i][indiceLettreAncienMot] != '*' :#and self.grille[i][indiceLettre] != nouveauMot[i]:
+                            for j in range(i,1,-1) :
+                                self.grille[indiceMot+j][indiceLettreAncienMot] = '*'
+                            print("3bis")
+                            return -1,-4
+                        self.grille[indiceMot+i][indiceLettreAncienMot] = nouveauMot[indiceLettreNouveauMot+i]
+                        #self.affichage()
+                print("AAAAAAAAAA")
+            else : #le reste du mot
+                print("LE RESTE DU MOT : ",nouveauMot[indiceLettreNouveauMot+1:])
+                for i in range (1,len(nouveauMot[indiceLettreNouveauMot+1:])+1):
+                    print("LETTRE : ",nouveauMot[indiceLettreNouveauMot+i],"POS : ",indiceMot+i,indiceLettreAncienMot)
+                    if self.grille[indiceMot+i][indiceLettreAncienMot] != '*' :#and self.grille[i][indiceLettre] != nouveauMot[i]:
+                        for j in range(i,1,-1):
+                            self.grille[indiceMot+j][indiceLettreAncienMot] = '*'
+                        print("3bis")
+                        return -1,-4
+                    self.grille[indiceMot+i][indiceLettreAncienMot] = nouveauMot[indiceLettreNouveauMot+i]
+                    #self.affichage()
+           
+            return ligneAncienMot-len(nouveauMot[:indiceLettreNouveauMot]),colonneLettreAncienMot
+
+        elif sensAncienMot == 'verticale': 
+            #les cas hors limites 
+            if colonneLettreAncienMot == 0 and len(nouveauMot[:indiceLettreNouveauMot])>0:
+                print("out of boundary 1")
+                return -1,-6
+            
+            if ligneLettreAncienMot == self.largeur-1 and len(nouveauMot[indiceLettreNouveauMot:])>0:
+                print("LE RESTE DU MOT : ",nouveauMot[indiceLettreNouveauMot:])
+                #si la lettre est en fin de mot
+                print("out of boundary 2")
+                return -1,-7
+            #les autres cas 
+
+            if len(nouveauMot[:indiceLettreNouveauMot])>0 :
+                #donc qu'il y a des trucs à écrire à gauche
+                print("mot à écrire (gauche): ",nouveauMot[:indiceLettreNouveauMot])
+                for i in range(1,indiceLettreNouveauMot+1):
+                    print("LETTRE : ",nouveauMot[indiceLettreNouveauMot-i],"POS : ",ligneLettreAncienMot,colonneAncienMot-i)
+                    if self.grille[ligneLettreAncienMot][colonneAncienMot-i] != '*' :#and self.grille[i][indiceLettre] != nouveauMot[i]:
+                        for j in range(i,1,-1):
+                            self.grille[ligneLettreAncienMot][colonneAncienMot-j] = '*'
+                        print("3")
+                        return -1,-8
+                    self.grille[ligneLettreAncienMot][colonneAncienMot-i] = nouveauMot[indiceLettreNouveauMot-i]
+                    #self.affichage()
+                if len(nouveauMot[indiceLettreNouveauMot:])>0 :
+                    print("LE RESTE DU MOT : ",nouveauMot[indiceLettreNouveauMot+1:])
+                    for i in range (1,len(nouveauMot[indiceLettreNouveauMot+1:])+1):
+                        print("LETTRE : ",nouveauMot[indiceLettreNouveauMot+i]," POS : ",ligneLettreAncienMot,colonneLettreAncienMot+i)
+                        if self.grille[ligneLettreAncienMot][colonneLettreAncienMot+i] != '*' :#and self.grille[i][indiceLettre] != nouveauMot[i]:
+                            for j in range(i,1,-1) :
+                                print("dsfd")
+                            print("3bis")
+                            return -1,-9
+                        self.grille[ligneLettreAncienMot][colonneLettreAncienMot+i] = nouveauMot[indiceLettreNouveauMot+i]
+                        #self.affichage()
+
+            else :
+                print("LE RESTE DU MOT : ",nouveauMot[indiceLettreNouveauMot+1:])
+                for i in range (1,len(nouveauMot[indiceLettreNouveauMot+1:])+1):
+                    print("LETTRE : ",nouveauMot[indiceLettreNouveauMot+i],"POS : ",ligneLettreAncienMot,colonneLettreAncienMot+i)
+                    if self.grille[ligneLettreAncienMot][colonneLettreAncienMot+i] != '*' :#and self.grille[i][indiceLettre] != nouveauMot[i]:
+                        print("3bis")
+                        return -1,-9
+                    self.grille[ligneLettreAncienMot][colonneLettreAncienMot+i] = nouveauMot[indiceLettreNouveauMot+i]
+                    #self.affichage()
+
+            return ligneLettreAncienMot,(colonneAncienMot-len(nouveauMot[:indiceLettreNouveauMot]))
+            '''
             for i in range(len(nouveauMot)):
-                if self.grille[i][indiceLettre] != '*' and self.grille[i][indiceLettre] != nouveauMot[i]:
+                if self.grille[indiceLettreAncienMot][i] != '*' and self.grille[indiceLettreAncienMot][i] != nouveauMot[i]:
+                    print("4")
                     return -1
-                self.grille[i][indiceLettre] = nouveauMot[i]
-            return indiceLettre
-        elif sensAncienMot == 'verticale':  
-            for i in range(len(nouveauMot)):
-                if self.grille[indiceLettre][i] != '*' and self.grille[indiceLettre][i] != nouveauMot[i]:
-                    return -1
-                self.grille[indiceLettre][i] = nouveauMot[i]
-            return indiceLettre
+                self.grille[indiceLettreAncienMot][i] = nouveauMot[i]
+            return indiceLettreAncienMot'''
         return True
 
 
@@ -109,6 +218,7 @@ def bananaSolver(tirage) :
     cptMots = 0
     sens = "horizontale"
     pile = []
+    tabCond = []
     print("tirage : ",tirage)
     motOpti = motopti(tirage) #trouver le mot optimale avec ces lettres #sa LONGUEUR DEVIENT LA LARGEUR
     print("motOpti : "+motOpti+" de taille : ",len(motOpti))
@@ -122,23 +232,63 @@ def bananaSolver(tirage) :
             tirageRestant.remove(lettre)#IL faut enlever toutes les lettres des autres lettres 
     #print("tirage restant : ",tirageRestant)
     bs = BananaSolver(n,motOpti)
+    ligneAncienMot = bs.milieu
+    colonneAncienMot = 0
     bs.affichage()
     indiceMot = bs.milieu
     while not finito :
         #print("not finito")
         while len(tirageRestant) != 0 and i < n and not motTrouve :
             l = motOpti[i]
-            motOptiL = motoptiAvecL(tirageRestant,l)
-            if len(motOptiL) > 1 :
-                cptMots +=1
+            motOptiL,pos = motoptiAvecLConditions(tirageRestant,l,tabCond) #il faut aussi que ça renvoie l'indice de la lettre dans mot
+            print("L : ",l)
+            print("TIRAGE RESTANT :",tirageRestant)
+            print("POS EST : ",pos)
+    
+            if len(motOptiL) > 1 : #and que ce mot pour cette lettre marche dans la grille
+                #on a trouvé un mot optimale pour une lettre donnée
                 sens = "horizontale" if (cptMots % 2 == 0) else "verticale"
-                motTrouve = True
+                if sens == "horizontale" :
+                    ligneLettreAncienMot = ligneAncienMot
+                    colonneLettreAncienMot = colonneAncienMot + i
+                else :
+                    ligneLettreAncienMot = ligneAncienMot + i
+                    colonneLettreAncienMot = colonneAncienMot
+                    sens = "horizontale" if (cptMots % 2 == 0) else "verticale"
+                cptMots +=1
                 print("tirage restant : ",tirageRestant)
                 print("motOpti avec "+l+" : "+motOptiL)
+                print("I : ",i)
+                print("LIGNE/colonne ANCIEN MOT : ",ligneAncienMot,colonneAncienMot)
+                print("LIGNE/COLONNE LETTRE ANCIEN MOT : ",ligneLettreAncienMot,colonneLettreAncienMot)
+                ligneAncienMotR,colonneAncienMotR = bs.ajouterMot(l,i,pos,sens,indiceMot,motOpti,motOptiL,ligneLettreAncienMot,colonneLettreAncienMot,ligneAncienMot,colonneAncienMot)
+                if (ligneAncienMotR==-1) : 
+                    print("PAS CE MOT LA : ",motOptiL)
+                    tabCond.append(motOptiL)
+                    while ligneAncienMotR ==-1 and motOptiL :
+                        #print("DANS LA BOUCLE")
+                        motOptiL,pos = motoptiAvecLConditions(tirageRestant,l,tabCond)
+                        #print("nouveau mot proposé : ",motOptiL) 
+                        ligneAncienMotR,colonneAncienMotR = bs.ajouterMot(l,i,pos,sens,indiceMot,motOpti,motOptiL,ligneLettreAncienMot,colonneLettreAncienMot,ligneAncienMot,colonneAncienMot)
+                        tabCond.append(motOptiL)
+                    if ligneAncienMotR != -1 :
+                        bs.affichage()
+                        print("UN MOT A ETE TROUVE")
+                        ligneAncienMot = ligneAncienMotR
+                        colonneAncienMot = colonneAncienMotR
+                        motTrouve = True
+                    else :
+                        print("PLUS DE MOT") ; return 0 ;
 
-                indiceMot = bs.ajouterMot(l,i,sens,indiceMot,motOpti,motOptiL)
+                else :
+                    bs.affichage()
+                    print("UN MOT A ETE TROUVE")
+                    ligneAncienMot = ligneAncienMotR
+                    colonneAncienMot = colonneAncienMotR
+                    motTrouve = True
+                print("FINITO : new ligne/colonne : ",ligneAncienMot,colonneAncienMot)
                 print("INDICE MOT : ",indiceMot)
-                bs.affichage()
+                
 
             #n = len(motOpti)
             #print("tirage : ",tirageRestant)
