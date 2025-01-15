@@ -1,4 +1,5 @@
 import random
+import math
 
 with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
@@ -62,11 +63,52 @@ def motoptiAvecL(tirage,l):
     return res
 
 
+class BananaSolver :
+    def __init__(self,n,optiMot):
+        self.grille = [['*' for i in range(n)] for i in range (n)]
+        self.largeur = n
+        self.milieu = math.floor(n/2)
+        self.grille[self.milieu] = list(optiMot)
 
+
+
+    def affichage(self):
+        print("[")
+        for i in range (self.largeur):
+            print("\t");print(self.grille[i]) 
+        print("]")
+
+    def ajouterMot(self,lettre,indiceLettre,sensAncienMot,indiceMot,ancienMot,nouveauMot):
+        '''
+        ajoute un mot sur les bases de l'ancien mot qui était dans le sens à partir d'une lettre
+        renvoie l'indice du mot placé
+        '''
+        if sensAncienMot == 'horizontale':
+            if self.grille[indiceMot][indiceLettre] != lettre:
+                return -1
+        elif sensAncienMot == 'verticale':
+            if self.grille[indiceLettre][indiceMot] != lettre:
+                return -1
+        if sensAncienMot == 'horizontale':  
+            for i in range(len(nouveauMot)):
+                if self.grille[i][indiceLettre] != '*' and self.grille[i][indiceLettre] != nouveauMot[i]:
+                    return -1
+                self.grille[i][indiceLettre] = nouveauMot[i]
+            return indiceLettre
+        elif sensAncienMot == 'verticale':  
+            for i in range(len(nouveauMot)):
+                if self.grille[indiceLettre][i] != '*' and self.grille[indiceLettre][i] != nouveauMot[i]:
+                    return -1
+                self.grille[indiceLettre][i] = nouveauMot[i]
+            return indiceLettre
+        return True
 
 
 
 def bananaSolver(tirage) :
+    cptMots = 0
+    sens = "horizontale"
+    pile = []
     print("tirage : ",tirage)
     motOpti = motopti(tirage) #trouver le mot optimale avec ces lettres #sa LONGUEUR DEVIENT LA LARGEUR
     print("motOpti : "+motOpti+" de taille : ",len(motOpti))
@@ -75,20 +117,28 @@ def bananaSolver(tirage) :
     tirageRestant = tirage.copy()
     n = len(motOpti)
     i = 0
-    l = motOpti[i]
     for lettre in motOpti:
         if lettre in tirageRestant:
             tirageRestant.remove(lettre)#IL faut enlever toutes les lettres des autres lettres 
     #print("tirage restant : ",tirageRestant)
+    bs = BananaSolver(n,motOpti)
+    bs.affichage()
+    indiceMot = bs.milieu
     while not finito :
         #print("not finito")
         while len(tirageRestant) != 0 and i < n and not motTrouve :
             l = motOpti[i]
             motOptiL = motoptiAvecL(tirageRestant,l)
             if len(motOptiL) > 1 :
+                cptMots +=1
+                sens = "horizontale" if (cptMots % 2 == 0) else "verticale"
                 motTrouve = True
                 print("tirage restant : ",tirageRestant)
                 print("motOpti avec "+l+" : "+motOptiL)
+
+                indiceMot = bs.ajouterMot(l,i,sens,indiceMot,motOpti,motOptiL)
+                print("INDICE MOT : ",indiceMot)
+                bs.affichage()
 
             #n = len(motOpti)
             #print("tirage : ",tirageRestant)
