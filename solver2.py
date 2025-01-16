@@ -5,10 +5,10 @@ import math
 
 class BananaSolver :
     def __init__(self,optiMot):
-        self.grille = [['.' for i in range(len(optiMot)+2)] for i in range (len(optiMot)+2)]
-        self.largeur = len(optiMot)+2
+        self.grille = [['.' for i in range(len(optiMot))] for i in range (len(optiMot))]
+        self.largeur = len(optiMot)
         self.milieu = math.floor(len(optiMot)//2)
-        self.grille[self.milieu] = ['.']+list(optiMot) + ['.']
+        self.grille[self.milieu] = list(optiMot) 
 
     def affichage(self):
         print("[")
@@ -38,8 +38,18 @@ class BananaSolver :
                             placementossible =True
                             
                             for i in range(len(mot[0])):
-                                if ((coordlettre[0]+i+1)<len(self.grille[0]) and (coordlettre[0]-mot[1]+i-1)>0):
-                                    if i<mot[1]:
+                                if ((coordlettre[0]+i)<len(self.grille[0]) and (coordlettre[0]-mot[1]+i)>0):
+                                    
+                                    if i<mot[1] and (coordlettre[0]-mot[1]+i)==0:
+                                        if not(self.grille[coordlettre[0]-mot[1]+i][coordlettre[1]]=='.' 
+                            
+                                        and self.grille[coordlettre[0]-mot[1]+i][coordlettre[1]+1]=='.' 
+                                        and self.grille[coordlettre[0]-mot[1]+i][coordlettre[1]-1]=='.'):
+                                            
+                                            placementossible=False
+
+
+                                    elif i<mot[1]:
 
                                         #print("i<mot[0]")
 
@@ -59,6 +69,27 @@ class BananaSolver :
                                         #   print("place impossible 1")
 
                                             placementossible=False
+
+
+                                    elif i>mot[1] and (coordlettre[0]-mot[1]+i)==len(self.grille[0])-1:
+
+                                        if not(
+                                            (self.grille[coordlettre[0]+i-mot[1]][coordlettre[1]]=='.' 
+                                               
+                                            and self.grille[coordlettre[0]+i-mot[1]][coordlettre[1]+1]=='.' 
+                                            and self.grille[(coordlettre[0]+i-mot[1])][(coordlettre[1]-1)]=='.'
+                                            )):
+                                            #print(coordlettre)
+                                            #print(self.grille[coordlettre[1]+i][coordlettre[0]])
+                                            #print(self.grille[coordlettre[1]+i+1][coordlettre[0]])
+                                            #print(self.grille[coordlettre[1]+i][coordlettre[0]+1])
+                                            #print(self.grille[coordlettre[1]+i][coordlettre[0]-1])
+                                            #print("place impossible 2")
+                                            
+                                            placementossible=False
+
+
+
 
                                     elif i>mot[1]:
                                         if not(
@@ -128,10 +159,10 @@ class BananaSolver :
                             
                             for i in range(len(mot[0])):
         
-                                if ((coordlettre[1]+i)<len(self.grille[0]) and (coordlettre[1]-mot[1]+i)>=0):    
+                                if ((coordlettre[1]+i+1)<len(self.grille[0]) and (coordlettre[1]-mot[1]+i)>=0):    
                                     
                                     if i<mot[1] and (coordlettre[1]-mot[1]+i)==0:
-                                        print("je rentre dans le 1 ")
+                                        #print("je rentre dans le 1 ")
                                         if not(self.grille[coordlettre[0]][coordlettre[1]-mot[1]+i]=='.'  
                                         and self.grille[coordlettre[0]+1][coordlettre[1]-mot[1]+i]=='.' 
                                         and self.grille[coordlettre[0]-1][coordlettre[1]-mot[1]+i]=='.'):
@@ -140,7 +171,7 @@ class BananaSolver :
                                         
                                     
                                     elif i<mot[1]:
-                                        print("je rentre dans le 2 ")
+                                        #print("je rentre dans le 2 ")
                                         #print(mot[1])
 
                                         if not(self.grille[coordlettre[0]][coordlettre[1]-mot[1]+i]=='.' 
@@ -158,6 +189,25 @@ class BananaSolver :
                                             #print("place impossible 1")
 
                                             placementossible=False
+
+
+                                    elif i>mot[1] and (coordlettre[1]-mot[1]+i)==len(self.grille[0])-1:
+                                        
+                                        if not(
+                                        (self.grille[coordlettre[0]][coordlettre[1]+i-mot[1]]=='.' 
+                                        and self.grille[coordlettre[0]+1][coordlettre[1]+i-mot[1]]=='.' 
+                                        and self.grille[(coordlettre[0]-1)][(coordlettre[1]+i-mot[1])]=='.'
+                                        )):
+                                        
+                                            #print(self.grille[coordlettre[0]][coordlettre[1]+i])
+                                            #print(self.grille[coordlettre[0]][coordlettre[1]+i+1])
+                                            #print(self.grille[coordlettre[0]+1][coordlettre[1]+i])
+                                            #print(self.grille[coordlettre[0]-1][coordlettre[1]+i])
+                                            #print("place impossible 2")
+                                            
+                                            placementossible=False
+
+
 
                                     elif i>mot[1]:
 
@@ -281,7 +331,7 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(100)
+tirage=tirernlettre(75)
 res=""
 for l in tirage:
     res+=l
