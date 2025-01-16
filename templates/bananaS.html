@@ -208,11 +208,13 @@
                 let finito = false
                 let dejaVu = []
                 let pile = []
-                if (this.tuiles.length > 0){
+                console.log("TUILES : ",this.tuiles)
+                console.log("TUILES CLES : ",Object.keys(this.tuiles))
+                if (Object.keys(this.tuiles).length > 0){
                     console.log("LES TUILES : ",this.tuiles)
-                    let tuileR = this.tuiles[0]
-                    console.log("TUILE : ",tuileR)
-                    console.log("LES VOISINS DE TUILE : ",tuileR.voisins)
+                    let tuileR = this.tuiles[Object.keys(this.tuiles)[0]]
+                    console.log("TUILER : ",tuileR)
+                    console.log("LES VOISINS DE TUILER : ",tuileR.voisins)
                     dejaVu.push(tuileR.id)
                     //pile.push(tuileR)
                     let i = 0
@@ -220,7 +222,9 @@
                         console.log("DEBUT BOUCLE")
                         console.log("TUILE DE CETTE ITERATION : ",tuileR)
                         for (let voisin of tuileR.voisins){
-                            if (!dejaVu.includes(voisin) && this.tuiles.includes(this.dicoCases[voisin])){ // que le voisin ne soit pas dans déjà vu et qu'il soit inclus dans tuiles
+                            console.log("Object.keys(this.tuiles)",Object.keys(this.tuiles)); console.log("voisin",voisin)
+                            console.log("VOISIN PAS TRAITE : ",voisin) ; console.log("COND  1 : %d",!dejaVu.includes(voisin)) ; console.log("COND 2 : %d",Object.keys(this.tuiles).includes(voisin))
+                            if (!dejaVu.includes(voisin) && Object.keys(this.tuiles).includes(voisin.toString())){ // que le voisin ne soit pas dans déjà vu et qu'il soit inclus dans tuiles
                                 console.log("VOISIN TRAITE : ",voisin) ; console.log("ETAT DE DEJA VU PA : ",dejaVu)
                                 pile.push(voisin)
                                 dejaVu.push(voisin)
@@ -240,12 +244,13 @@
                     if (i==10)
                         console.log("BIZARRE")
                 }
-                tuilesDV = this.tuiles.keys().sort()
+                console.log("THIS TUILES : ",this.tuiles)
+                let tuilesPROP = Object.keys(this.tuiles).sort()
                 dejaVu.sort()
-                console.log("TUILES DV : ",tuilesDV)
+                console.log("TUILES DV : ",tuilesPROP)
                 console.log("DEJA VU : ",dejaVu)
-                return JSON.stringify(tuilesDV)== JSON.stringify(tuilesDV)
-                console.log("TUILES DV : ",tuilesDV)
+                return JSON.stringify(tuilesPROP)== JSON.stringify(tuilesPROP)
+                console.log("TUILES DV : ",tuilesPROP)
                 console.log("TUILES : ",this.tuiles)
             }
         }
@@ -266,7 +271,7 @@
         var suppCarte
         var numJoueur
         var cases = {}
-        var casesConnus = []
+        var casesConnus = {}
         // Récupère les lettres depuis le serveur
 
         function piocherCarte() {
@@ -393,7 +398,7 @@
                         ) {
                             console.log("J'AI PASSE LA ZONE")
                             carte.textContent = card.textContent
-                            casesConnus.push(cases[carte.id])
+                            casesConnus[carte.id]=cases[carte.id]
                             card.remove()
                             suppCarte = true
 
@@ -481,7 +486,7 @@
 
                     card.addEventListener("mousedown", (e) => {
                         if (card.textContent) {
-                            casesConnus.splice(casesConnus.indexOf(cases[card.id]), 1) //supp dans les cases connus la cases qu'on vient de supp
+                            delete casesConnus[cases[card.id]] //supp dans les cases connus la cases qu'on vient de supp
                             let reCarte = document.createElement("div")
                             reCarte.className = "letter-card"
                             reCarte.textContent = card.textContent
