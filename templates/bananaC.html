@@ -233,7 +233,7 @@
             if (boolRep)
                 cardsContainer.innerHTML = "VOUS AVEZ GAGNÉ !!!"
             else
-                resultatsDiv.innerHTML += "pas fou, A REFAIRE !!!"
+                resultatsDiv.innerHTML = "une tentative a été faite, pas fructueuse !!!"
         })
 
         function verifFinPartie() {
@@ -311,6 +311,7 @@
                 for (let j = 0; j < n; j++) {
                     let card = document.createElement("div")
                     card.className = "letter-card"
+                    card.textContent = " "
                     divLigne.appendChild(card)
 
                     card.addEventListener("mousedown", (e) => {
@@ -320,7 +321,7 @@
                             reCarte.textContent = card.textContent
                             divCadreR.appendChild(reCarte)
                             dragCartes(reCarte, divCadre)
-                            card.textContent = ""
+                            card.textContent = " "
                         }
                     })
 

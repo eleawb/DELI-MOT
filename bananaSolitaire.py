@@ -305,7 +305,7 @@ def tirernlettreB(n,tab):
 
 
 regime = tirernlettreB(144,lettresB) #le deck
-mainBC = enleverNLettres(regime,21)
+mainBC = enleverNLettres(regime,3)
 
 
 print("REGIME : ",regime)
@@ -334,16 +334,30 @@ def bananaC():
 def validerMotBS(tabMots):
     boolRep = True
     for mot in tabMots['H'] :
-        if len(mot)>1 : 
+        if len(mot)>1 and " " not in mot: 
             print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
             boolRep = boolRep & motdansledico(mot)
     for mot in tabMots['V'] :
-        if len(mot)>1 :
+        if len(mot)>1 and " " not in mot:
             print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
             boolRep = boolRep & motdansledico(mot)
     print("boolRep ETAT FINALE : ",boolRep)
     socketio.emit("BSMotValider",boolRep)
 
+@socketio.on("validerMotBC") #doit renvoyer un booléen #étape 1 : à l'horizontale
+#étape 2 : à la verticale
+def validerMotBS(tabMots):
+    boolRep = True
+    for mot in tabMots['H'] :
+        if len(mot)>1 and " " not in mot: 
+            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+            boolRep = boolRep & motdansledico(mot)
+    for mot in tabMots['V'] :
+        if len(mot)>1 and " " not in mot:
+            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+            boolRep = boolRep & motdansledico(mot)
+    print("boolRep ETAT FINALE : ",boolRep)
+    socketio.emit("BSMotValider",boolRep,broadcast=True)
 
 @socketio.on("piocheBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale
