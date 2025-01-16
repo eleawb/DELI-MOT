@@ -331,7 +331,47 @@ def bananaC():
 
 @socketio.on("validerMotBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale
-def validerMotBS(tabMots):
+def validerMotBS(tabMots): #envoie qu'au gagnant
+    print("VALIDERMOTBS")
+    print("TABMOT[H] : ",tabMots['H'])
+    print("TABMOT[V] : ",tabMots['V'])
+    boolRep = True
+    for mot in tabMots['H'] :
+        if len(mot)>1 and " " not in mot: 
+            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+            boolRep = boolRep & motdansledico(mot)
+    for mot in tabMots['V'] :
+        if len(mot)>1 and " " not in mot:
+            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+            boolRep = boolRep & motdansledico(mot)
+    print("boolRep ETAT FINALE : ",boolRep)
+    emit("BSMotValider",boolRep)
+
+@socketio.on("validerMotBSJuste") #doit renvoyer un booléen #étape 1 : à l'horizontale
+#étape 2 : à la verticale
+def validerMotBSJuste(tabMots): #envoie qu'au gagnant
+    print("VALIDERMOTBSJuste")
+    print("TABMOT[H] : ",tabMots['H'])
+    print("TABMOT[V] : ",tabMots['V'])
+    boolRep = True
+    for mot in tabMots['H'] :
+        if len(mot)>0 : 
+            
+            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+            boolRep = boolRep & motdansledico(mot)
+    for mot in tabMots['V'] :
+        if len(mot)>1 and " " not in mot:
+            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+            boolRep = boolRep & motdansledico(mot)
+    print("boolRep ETAT FINALE : ",boolRep)
+    emit("BSMotValider",boolRep)
+
+@socketio.on("validerMotBC") #envoie à tout le monde
+#étape 2 : à la verticale
+def validerMotBC(tabMots):
+    print("VALIDERMOTBC")
+    print("TABMOT[H] : ",tabMots['H'])
+    print("TABMOT[V] : ",tabMots['V'])
     boolRep = True
     for mot in tabMots['H'] :
         if len(mot)>1 and " " not in mot: 
@@ -344,29 +384,16 @@ def validerMotBS(tabMots):
     print("boolRep ETAT FINALE : ",boolRep)
     socketio.emit("BSMotValider",boolRep)
 
-@socketio.on("validerMotBC") #doit renvoyer un booléen #étape 1 : à l'horizontale
-#étape 2 : à la verticale
-def validerMotBS(tabMots):
-    boolRep = True
-    for mot in tabMots['H'] :
-        if len(mot)>1 and " " not in mot: 
-            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
-            boolRep = boolRep & motdansledico(mot)
-    for mot in tabMots['V'] :
-        if len(mot)>1 and " " not in mot:
-            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
-            boolRep = boolRep & motdansledico(mot)
-    print("boolRep ETAT FINALE : ",boolRep)
-    socketio.emit("BSMotValider",boolRep,broadcast=True)
-
 @socketio.on("piocheBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale
 def piocheBS(num):
+    print("Une pioche a été effectué de ",num)
     if num <= len(regime) :
         pioche = tirernlettreB(num,regime)
-        socketio.emit("piocheBS",pioche)
+
+        emit("piocheBS",pioche)
     else :
-        socketio.emit("piocheEchouee")
+        emit("piocheEchouee")
 
 
 
