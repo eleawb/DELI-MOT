@@ -185,6 +185,79 @@
             return result;
         }
 
+        class Case {
+            constructor(id) {
+                this.voisins = []
+                this.id = id
+            }
+
+            ajoutVoisin(s) {
+                this.voisins.push(s)
+            }
+
+        }
+
+
+        class Grille {
+            constructor(cases,dicoCases) {
+                this.tuiles = cases //la mm chose que tuiles connus
+                this.dicoCases = dicoCases  //pas très intelligent
+            }
+
+            verifCasesConnexes() {
+                let finito = false
+                let dejaVu = []
+                let pile = []
+                console.log("TUILES : ",this.tuiles)
+                console.log("TUILES CLES : ",Object.keys(this.tuiles))
+                if (Object.keys(this.tuiles).length > 0){
+                    console.log("LES TUILES : ",this.tuiles)
+                    let tuileR = this.tuiles[Object.keys(this.tuiles)[0]]
+                    console.log("TUILER : ",tuileR)
+                    console.log("LES VOISINS DE TUILER : ",tuileR.voisins)
+                    dejaVu.push(tuileR.id)
+                    //pile.push(tuileR)
+                    let i = 0
+                    while (!finito && i<10){
+                        console.log("DEBUT BOUCLE")
+                        console.log("TUILE DE CETTE ITERATION : ",tuileR)
+                        for (let voisin of tuileR.voisins){
+                            console.log("Object.keys(this.tuiles)",Object.keys(this.tuiles)); console.log("voisin",voisin)
+                            console.log("VOISIN PAS TRAITE : ",voisin) ; console.log("COND  1 : %d",!dejaVu.includes(voisin)) ; console.log("COND 2 : %d",Object.keys(this.tuiles).includes(voisin))
+                            if (!dejaVu.includes(voisin) && Object.keys(this.tuiles).includes(voisin.toString())){ // que le voisin ne soit pas dans déjà vu et qu'il soit inclus dans tuiles
+                                console.log("VOISIN TRAITE : ",voisin) ; console.log("ETAT DE DEJA VU PA : ",dejaVu)
+                                pile.push(voisin)
+                                dejaVu.push(voisin)
+                                console.log("ETAT PILE : ",pile)
+                                console.log("ETAT DEJA VU : ",dejaVu)
+                            }
+                        }
+                        if (pile.length!=0){
+                            tuileR = this.dicoCases[pile.pop()]
+                        }
+                        else {
+                            finito = true
+                        }
+                        i++
+                    }
+                    console.log("FIN BOUCLE")
+                    if (i==10)
+                        console.log("BIZARRE")
+                }
+                console.log("THIS TUILES : ",this.tuiles)
+                let tuilesPROP = Object.keys(this.tuiles).sort()
+                dejaVu.sort()
+                console.log("TUILES DV : ",tuilesPROP)
+                console.log("DEJA VU : ",dejaVu)
+                return JSON.stringify(tuilesPROP)== JSON.stringify(tuilesPROP)
+                console.log("TUILES DV : ",tuilesPROP)
+                console.log("TUILES : ",this.tuiles)
+            }
+        }
+
+
+
+
 
         const cardsContainer = document.getElementById("cards-container");
         const cardsContainerPerso = document.getElementById("cards-container-perso");
@@ -196,134 +269,233 @@
         var carteDrag
         var tabCartes = []
         var suppCarte
+        var numJoueur
+        var cases = {}
+        var casesConnus = {}
         // Récupère les lettres depuis le serveur
 
-        function piocherCarte(){
-            socket.emit("piocheBS",1)
+        function piocherCarte() {
+            socket.emit("piocheBS", 1)
         }
 
 
-        function testDesMots(n){ //pour m'instant qu'à l'horizontale
+        function testDesMots(n) { //pour m'instant qu'à l'horizontale
             //on va recup chaque mot
             let tabMotsH = []
-            for (let i = 0; i<n ; i++){
+            for (let i = 0; i < n; i++) {
                 let mot = ""
-                for (let j = 0; j<n ; j++){
-                    mot+= tabCartes[i*n+j].textContent
+                for (let j = 0; j < n; j++) {
+                    mot += tabCartes[i * n + j].textContent
                 }
-                console.log("LE MOT DE LA LIGNE %d EST : %s.\n",i+1,mot)
+                console.log("LE MOT DE LA LIGNE %d EST : %s.\n", i + 1, mot)
                 tabMotsH.push(mot)
             }
 
             //analyse verticale
             let tabMotsV = []
-            for (let i = 0; i<n ; i++){
+            for (let i = 0; i < n; i++) {
                 let mot = ""
-                for (let j = 0; j<n ; j++){
-                    mot+= tabCartes[j*n+i].textContent
+                for (let j = 0; j < n; j++) {
+                    mot += tabCartes[j * n + i].textContent
                 }
-                console.log("LE MOT DE LA COLONNE %d EST : %s.\n",i+1,mot)
+                console.log("LE MOT DE LA COLONNE %d EST : %s.\n", i + 1, mot)
                 tabMotsV.push(mot)
             }
 
-            socket.emit("validerMotBS",{'H' : tabMotsH, 'V' : tabMotsV})
+            socket.emit("validerMotBS", { 'H': tabMotsH, 'V': tabMotsV })
         }
 
-        socket.on("BSMotValider",boolRep=>{
+        function testDesMotsJ(n) { //pour m'instant qu'à l'horizontale
+            //on va recup chaque mot
+            let tabMotsH = []
+            for (let i = 0; i < n; i++) {
+                let mot = ""
+                for (let j = 0; j < n; j++) {
+                    if (j > 0)
+                        mot += tabCartes[i * n + j].textContent != " " || tabCartes[i * n + j - 1].textContent != " " ? tabCartes[i * n + j].textContent : ""
+                    else
+                        mot += tabCartes[i * n + j].textContent
+                }
+                console.log("LE MOT DE LA LIGNE %d EST : %s.\n", i + 1, mot)
+                tabMotsH.push(mot)
+            }
+
+            //analyse verticale
+            let tabMotsV = []
+            for (let i = 0; i < n; i++) {
+                let mot = ""
+                for (let j = 0; j < n; j++) {
+                    if (j > 0)
+                        mot += tabCartes[j * n + i].textContent != " " || tabCartes[j * n - 1 + i].textContent != " " ? tabCartes[j * n + i].textContent : ""
+                    else
+                        mot += tabCartes[j * n + i].textContent
+                }
+                console.log("LE MOT DE LA COLONNE %d EST : %s.\n", i + 1, mot)
+                tabMotsV.push(mot)
+            }
+
+            //verification de la connexité
+            console.log("CASES CONNUS : ",casesConnus)
+            grilleTest = new Grille(casesConnus,cases)
+            grilleTest.verifCasesConnexes()
+
+            socket.emit("validerMotBS", { 'H': tabMotsH, 'V': tabMotsV })
+        }
+
+        socket.on("BSMotValider", boolRep => {
             if (boolRep)
-                cardsContainer.innerHTML = "VOUS AVEZ GAGNÉ !!!"
-            else 
-                resultatsDiv.innerHTML += "pas fou, A REFAIRE !!!"
+            resultatsDiv.innerHTML = "VOUS AVEZ GAGNÉ !!!"
+            else
+                resultatsDiv.innerHTML = "pas fou, A REFAIRE !!!"
         })
 
-        function verifFinPartie(){
-            console.log("LE CONTENU : ",cardsContainerPerso.innerHTML)
-            if (!cardsContainerPerso.innerHTML){
+        function verifFinPartie() {
+            console.log("LE CONTENU : ", cardsContainerPerso.innerHTML)
+            if (!cardsContainerPerso.innerHTML) {
                 console.log("FIN DE PARTIE ")
-                testDesMots(10)
+                testDesMotsJ(10)
             }
             else {
                 console.log("PAS FIN DE PARTIE")
             }
         }
 
-        function dragCartes(card,divCadre){
+        function dragCartes(card, divCadre) {
             card.addEventListener("mousedown", (e) => {
-                    offsetX = e.clientX - card.offsetLeft
-                    offsetY = e.clientY - card.offsetTop
-                    card.style.cursor = "grabbing";
+                offsetX = e.clientX - card.offsetLeft
+                offsetY = e.clientY - card.offsetTop
+                card.style.cursor = "grabbing";
 
-                    const onMouseMove = (e) => {
-                        isDraging = true
-                        carteDrag = card
-                        card.style.position = "absolute";
-                        card.style.zIndex = "1000";
-                        card.style.left = `${e.clientX - offsetX}px`;
-                        card.style.top = `${e.clientY - offsetY}px`;
-                    };
-                    const onMouseUp = (e) => {
-                        isDraging = false
-                        console.log("JE SUIS DANS MOUSEUP")
-                        for (let carte of tabCartes) { //pas optimale la boucle
-                            //console.log("JE SUIS AVEC : ", carte)
-                            let cardRect = card.getBoundingClientRect()
-                            let carteRect = carte.getBoundingClientRect();
-                            let ecartPermis = 10
-                            /*console.log(
-                                "POUR LES POS : (%d, %d, %d, %d) - (%d, %d, %d, %d) = (%d,%d,%d,%d)",
-                                cardRect.left, cardRect.top, cardRect.right, cardRect.bottom, 
-                                carteRect.left, carteRect.top, carteRect.right, carteRect.bottom,
-                                cardRect.left >= carteRect.left,cardRect.right <= carteRect.right,
-                                cardRect.top >= carteRect.top, cardRect.bottom <= carteRect.bottom
-                            )*/
+                const onMouseMove = (e) => {
+                    isDraging = true
+                    carteDrag = card
+                    card.style.position = "absolute";
+                    card.style.zIndex = "1000";
+                    card.style.left = `${e.clientX - offsetX}px`;
+                    card.style.top = `${e.clientY - offsetY}px`;
+                };
+                const onMouseUp = (e) => {
+                    isDraging = false
+                    console.log("JE SUIS DANS MOUSEUP")
+                    for (let carte of tabCartes) { //pas optimale la boucle
+                        //console.log("JE SUIS AVEC : ", carte)
+                        let cardRect = card.getBoundingClientRect()
+                        let carteRect = carte.getBoundingClientRect();
+                        let ecartPermis = 10
+                        /*console.log(
+                            "POUR LES POS : (%d, %d, %d, %d) - (%d, %d, %d, %d) = (%d,%d,%d,%d)",
+                            cardRect.left, cardRect.top, cardRect.right, cardRect.bottom, 
+                            carteRect.left, carteRect.top, carteRect.right, carteRect.bottom,
+                            cardRect.left >= carteRect.left,cardRect.right <= carteRect.right,
+                            cardRect.top >= carteRect.top, cardRect.bottom <= carteRect.bottom
+                        )*/
 
-                            if (
-                                cardRect.left + ecartPermis >= carteRect.left &&
-                                cardRect.right <= carteRect.right + ecartPermis &&
-                                cardRect.top + ecartPermis >= carteRect.top &&
-                                cardRect.bottom <= carteRect.bottom + ecartPermis
-                            ) {
-                                console.log("J'AI PASSE LA ZONE")
-                                carte.textContent = card.textContent
-                                card.remove()
-                                suppCarte = true
-                            }
+                        if (
+                            cardRect.left + ecartPermis >= carteRect.left &&
+                            cardRect.right <= carteRect.right + ecartPermis &&
+                            cardRect.top + ecartPermis >= carteRect.top &&
+                            cardRect.bottom <= carteRect.bottom + ecartPermis
+                        ) {
+                            console.log("J'AI PASSE LA ZONE")
+                            carte.textContent = card.textContent
+                            casesConnus[carte.id]=cases[carte.id]
+                            card.remove()
+                            suppCarte = true
+
                         }
-                        if (!suppCarte){
-                            divCadre.appendChild(card)
-                            card.style.cursor = "grab"
-                            card.style.position = "static"
-                        }
-                        document.removeEventListener("mouseup", onMouseUp)
-                        document.removeEventListener("mousemove", onMouseMove)
-                        verifFinPartie()
-                    };
-                    document.addEventListener("mousemove", onMouseMove)
-                    document.addEventListener("mouseup", onMouseUp)
-                })
+                    }
+                    if (!suppCarte) {
+                        divCadre.appendChild(card)
+                        card.style.cursor = "grab"
+                        card.style.position = "static"
+                    }
+                    document.removeEventListener("mouseup", onMouseUp)
+                    document.removeEventListener("mousemove", onMouseMove)
+                    verifFinPartie()
+                };
+                document.addEventListener("mousemove", onMouseMove)
+                document.addEventListener("mouseup", onMouseUp)
+            })
         }
 
-        function affichageCartes(divCadre,divCadreR, n) {
-            divCadre.innerHTML = ""
+        function creeCases(nbLignes, nbColonnes) {
+            for (let ligne = 0; ligne < nbLignes; ligne++) {
+                for (let colonne = 0; colonne < nbColonnes; colonne++) {
+                    cases[ligne * 10 + colonne] = new Case(ligne * 10 + colonne)
+                }
+            }
+        }
+
+        function caseExiste(id) { //vérifie si un sommet existe par le fait que les cases du damier sont identifiés de 0 à 99
+            //console.log("JE SUIS LE SOUCIS")
+            return id >= 0 && id <= 99
+
+        }
+
+
+        function creeVoisinsCases(nbLignes, nbColonnes) { //pour chaque sommet de casesHex, initialie ses voisins sur le damier
+            for (let ligne = 0; ligne < nbLignes; ligne++) {
+                for (let colonne = 0; colonne < nbColonnes; colonne++) {
+                    console.log(ligne * nbLignes + colonne)
+                    idC = ligne * nbLignes + colonne //l'id de la case
+                    //on vérifie les cas particuliers : si le sommet est sur un bords droit, gauche, haut ou bas
+                    //on met -1 à la valeur d'un sommet si c'est un voisin dont la valeur existe mais qui est impossible comme un voisin en bas à droite pour une case d'un bord droit
+                    idV1 = idC - nbColonnes
+                    idV2 = (colonne == (nbColonnes - 1)) ? -1 : idC + 1
+                    idV3 = idC + nbColonnes
+                    idV4 = (colonne == 0) ? -1 : idC - 1
+                    //console.log("E2")
+                    //console.log("IDV1 : ",idV1)
+                    if (caseExiste(idV1)) {
+                        //console.log("CASES_IDC",cases[idC])
+                        cases[idC].ajoutVoisin(idV1)
+                    }
+                    //console.log("IDV2 : ",idV2)
+                    if (caseExiste(idV2)) {
+                        //console.log("CASES_IDC",cases[idC])
+                        cases[idC].ajoutVoisin(idV2)
+                        //console.log("CASES_IDC",cases[idC])
+                    }
+                    //console.log("IDV3 : ",idV3)
+                    if (caseExiste(idV3)) {
+                        //console.log("CASES_IDC",cases[idC])
+                        cases[idC].ajoutVoisin(idV3)
+                        //console.log("CASES_IDC",cases[idC])
+                    }
+                    //console.log("IDV4 : ",idV4)
+                    if (caseExiste(idV4)) {
+                        //console.log("CASES_IDC",cases[idC])
+                        cases[idC].ajoutVoisin(idV4)
+                    }
+                    //console.log("E3")
+                }
+            }
+        }
+
+        function affichageCartes(divCadre, divCadreR, n) {
+            divCadre.innerHTML = " "
             for (let i = 0; i < n; i++) {
                 let divLigne = document.createElement("div")
                 divCadre.appendChild(divLigne)
                 for (let j = 0; j < n; j++) {
                     let card = document.createElement("div")
                     card.className = "letter-card"
+                    card.textContent = " "
+                    card.id = i * 10 + j
                     divLigne.appendChild(card)
-         
-                    card.addEventListener("mousedown",(e)=>{
-                        if (card.textContent){
+
+                    card.addEventListener("mousedown", (e) => {
+                        if (card.textContent) {
+                            delete casesConnus[cases[card.id]] //supp dans les cases connus la cases qu'on vient de supp
                             let reCarte = document.createElement("div")
                             reCarte.className = "letter-card"
                             reCarte.textContent = card.textContent
                             divCadreR.appendChild(reCarte)
-                            dragCartes(reCarte,divCadre)
-                            card.textContent = ""
+                            dragCartes(reCarte, divCadre)
+                            card.textContent = " "
                         }
                     })
-                        
+
                     tabCartes.push(card)
                 }
             }
@@ -337,34 +509,38 @@
                 let card = document.createElement("div")
                 card.textContent = letter
                 card.className = "letter-card"
-                dragCartes(card,divCadre)
-
+                dragCartes(card, divCadre)
+                creeVoisinsCases(n,n)
+                console.log("CASES : ",cases)
                 divCadre.appendChild(card)
             })
 
         }
 
         async function f() {
-            try {
-                const response = await fetch("/lettresBS");
-                console.log("RESPONSE : ", response)
-                if (!response.ok) throw new Error("Erreur lors de la récupération des lettres");
-                const data = await response.json();
-                regime = data.letters.map(letter => letter.toUpperCase()); // majuscules
-                socket.emit("piocheBS",6)
-                affichageCartes(cardsContainer,cardsContainerPerso, 10)
-                affichageCartesPerso(cardsContainerPerso, lettersPerso)
-            } catch (error) {
-                alert("Erreur lors de la récupération des lettres.");
-            }
+
+
+            const response = await fetch("/lettresBS");
+            console.log("RESPONSE : ", response)
+            if (!response.ok) throw new Error("Erreur lors de la récupération des lettres");
+            const data = await response.json();
+            regime = data.letters.map(letter => letter.toUpperCase()); // majuscules
+            socket.emit("piocheBS", 3)
+            creeCases(10,10)
+            creeVoisinsCases(10,10)
+            console.log("CASES : ",cases)
+            affichageCartes(cardsContainer, cardsContainerPerso, 10)
+            //affichageCartesPerso(cardsContainerPerso, lettersPerso)
+
         }
 
-        socket.on("piocheBS",data=>{
-            for (let lettre of data){
+        socket.on("piocheBS", data => {
+            console.log("JE SUIS LA")
+            for (let lettre of data) {
                 let card = document.createElement("div")
                 card.textContent = lettre
                 card.className = "letter-card"
-                dragCartes(card,cardsContainerPerso)
+                dragCartes(card, cardsContainerPerso)
                 cardsContainerPerso.appendChild(card)
             }
         })

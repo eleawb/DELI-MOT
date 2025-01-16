@@ -158,7 +158,6 @@
         <div id="present"></div>
         <div id="numTour"></div>
         <div class="cards-container justify-content-center" id="cards-container"></div>
-        <hr>
         <div class="cards-container-perso" id="cards-container-perso"></div>
         <button id="bPioche" class="mt-3" onclick="piocherCarte()">Piocher</button>
         <div id="resultats" class="mt-4"></div>
@@ -226,7 +225,7 @@
                 tabMotsV.push(mot)
             }
 
-            socket.emit("validerMotBS", { 'H': tabMotsH, 'V': tabMotsV })
+            socket.emit("validerMotBC", { 'H': tabMotsH, 'V': tabMotsV })
         }
 
         socket.on("BSMotValider", boolRep => {
@@ -311,7 +310,7 @@
                 for (let j = 0; j < n; j++) {
                     let card = document.createElement("div")
                     card.className = "letter-card"
-                    card.textContent = " "
+                    card.textContent = ""
                     divLigne.appendChild(card)
 
                     card.addEventListener("mousedown", (e) => {
@@ -321,7 +320,7 @@
                             reCarte.textContent = card.textContent
                             divCadreR.appendChild(reCarte)
                             dragCartes(reCarte, divCadre)
-                            card.textContent = " "
+                            card.textContent = ""
                         }
                     })
 
