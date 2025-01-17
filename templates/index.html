@@ -5,45 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page d'Accueil</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-</head>
-<body>
+
     <style>
-        #mlpl {
-        background-color: #356047; /* Vert foncé */
-        color: #fdf5d4; /* Jaunâtre */
-        border: none;
-        border-radius: 5px; /* Coins arrondis */
-        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre */
-        font-weight: bold;
-        padding: 40px 50px;
-        cursor: pointer;
-        }
-        #mlpl:hover {
-        background-color: #2d4e3b; /* Un peu plus foncé au survol */
-        }
-
-        #optim {
-        background-color: #356047; /* Vert foncé */
-        color: #fdf5d4; /* Jaunâtre */
-        border: none;
-        border-radius: 5px; /* Coins arrondis */
-        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre */
-        font-weight: bold;
-        padding: 40px 95px;
-        cursor: pointer;
-        }
-        #optim:hover {
-        background-color: #2d4e3b; /* Un peu plus foncé au survol */
+        #boutton {
+            background-color: #356047;
+            color: #fdf5d4;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 6px 6px 10px rgba(0, 0, 0, 0.3);
+            font-size: 2rem;
+            cursor: pointer;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
         }
 
-        .custom-btn {
-            font-size: 1.5rem; /* Taille de la police agrandie */
-            padding: 2039rem 193rem ; /* Augmenter la padding pour agrandir le bouton */
+        #boutton img {
+            width: 75%;
+            height: auto;
+            object-fit: contain;
         }
+
+        #boutton:hover {
+            background-color: #2d4e3b;
+        }
+
+        .logo {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .button-container {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .button-container button {
+            position: absolute;
+        }
+
+        .btn-1 { transform: translate(-50%, -50%) rotate(0deg) translateY(-250px) rotate(0deg); }
+        .btn-2 { transform: translate(-50%, -50%) rotate(60deg) translateY(-250px) rotate(-60deg); }
+        .btn-3 { transform: translate(-50%, -50%) rotate(120deg) translateY(-250px) rotate(-120deg); }
+        .btn-4 { transform: translate(-50%, -50%) rotate(180deg) translateY(-250px) rotate(-180deg); }
+        .btn-5 { transform: translate(-50%, -50%) rotate(240deg) translateY(-250px) rotate(-240deg); }
+        .btn-6 { transform: translate(-50%, -50%) rotate(300deg) translateY(-250px) rotate(-300deg); }
     </style>
-    <div class="container d-flex flex-column align-items-center justify-content-center" style="height: 100vh;">
-        <button id="mlpl" class="btn btn-primary custom-btn mb-5" onclick="redirigerVers('/connection')">Mot le plus long </button>
-        <button id="optim" class="btn btn-secondary custom-btn width=100px " onclick="redirigerVers('/connection2')">OptiMot</button>
+</head>
+<body class="d-flex justify-content-center align-items-center min-vh-100" style="background-color: #fdf5d4;">
+
+    <div class="container">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="logo" class="img-fluid logo">
+        
+        <div class="button-container">
+            <button id="boutton" class="btn btn-warning m-3 btn-1" onclick="redirigerVers('/LoginMotLePlusLong')">
+                <img src="{{ url_for('static', filename='mlpl.png') }}">
+            </button>
+    
+            <button id="boutton" class="btn btn-warning m-3 btn-2" onclick="redirigerVers('/LoginLeCompteEstBon')">
+                <img src="{{ url_for('static', filename='LCEB.png') }}">
+            </button>
+    
+            <button id="boutton" class="btn btn-warning m-3 btn-3" onclick="redirigerVers('/route3')">
+                <img src="{{ url_for('static', filename='BS.png') }}">
+            </button>
+    
+            <button id="boutton" class="btn btn-warning m-3 btn-4" onclick="redirigerVers('/route4')">
+                <img src="{{ url_for('static', filename='DCEDL.png') }}">
+            </button>
+    
+            <button id="boutton" class="btn btn-warning m-3 btn-5" onclick="redirigerVers('/route5')">
+                <img src="{{ url_for('static', filename='BCF.png') }}">
+            </button>
+    
+            <button id="boutton" class="btn btn-warning m-3 btn-6" onclick="redirigerVers('/route6')">
+                <img src="{{ url_for('static', filename='CB.png') }}">
+            </button>
+        </div>
     </div>
 
     <script>
