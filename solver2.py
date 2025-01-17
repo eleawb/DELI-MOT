@@ -19,8 +19,8 @@ class BananaSolver :
 
 
     def encol(self, cl):
-        for ligne in range(self.largeur-1):
-            for col in range(self.largeur-1):
+        for ligne in range(self.largeur):
+            for col in range(self.largeur):
                 coordlettre=(ligne,col)
 
                 #print(coordlettre)
@@ -38,7 +38,7 @@ class BananaSolver :
                             placementossible =True
                             
                             for i in range(len(mot[0])):
-                                if ((coordlettre[0]+i)<len(self.grille[0]) and (coordlettre[0]-mot[1]+i)>0):
+                                if ((coordlettre[0]+i)<len(self.grille[0]) and (coordlettre[0]-mot[1]+i)>=0):
                                     
                                     if i<mot[1] and (coordlettre[0]-mot[1]+i)==0:
                                         if not(self.grille[coordlettre[0]-mot[1]+i][coordlettre[1]]=='.' 
@@ -272,19 +272,18 @@ class BananaSolver :
 
 
 
-def listemotposs(cl,lsup):
-    cl=cl+lsup
-    res=[]
-    i = 0
-    while i<(len(limots)-1):
-        copiel=list(cl)
-        if lettredansmot(copiel,limots[i]) and lsup in limots[i]:
-            for l in range(len(limots[i])):
-                if limots[i][l] == lsup:
-                    pl = l
-            res.append((limots[i].upper(),pl))
-        i+=1
+def listemotposs(cl, lsup):
+    # Convertir cl en un set pour des recherches rapides
+    cl_set = set(cl)
+    
+    # Pré-filtrer les mots qui contiennent lsup
+    res = [
+        (mot.upper(), mot.index(lsup))
+        for mot in limots
+        if lsup in mot and lettredansmot(cl_set, mot)
+    ]
     return res
+
 
 
 
@@ -331,7 +330,7 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(75)
+tirage=tirernlettre(144)
 res=""
 for l in tirage:
     res+=l
