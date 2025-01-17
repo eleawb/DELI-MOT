@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>le compte est bon</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+    <style>
+        h1 {
+            color: #356047;
+            /* Vert foncé */
+            font-weight: bold;
+            margin-top: 50px;
+            position: fixed; 
+            top: 0; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            padding: 10px; 
+            background-color: white; 
+            z-index: 1000; 
+        }
+
+        .container {
+            margin-top: 60px; /* Ajoute un espace pour compenser le titre en haut */
+        }
+
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button-container button {
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .boutton-operateurs,
+        .boutton-nombres {
+            background-color: #fdf5d4;
+            color: #356047;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            border-width: 0;
+        }
+
+        #validateButton {
+            background-color: #356047;
+            color: #fdf5d4;
+            border: none;
+            border-radius: 5px;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            font-size: medium;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        #secondaryButtons button {
+            background-color: #356047;
+            color: #fdf5d4;
+            border: none;
+            border-radius: 5px;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            font-size: medium;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        #secondaryButtons {
+            gap: 15px;
+        }
+
+
+        #cible,
+        #calculs,
+        #scores {
+            color: #356047;
+        }
+
+        
+    </style>
+</head>
+
+<body class="d-flex justify-content-center align-items-center min-vh-100">
+    <div class="container mt-5 text-center">
+        <h1>Jeu du Compte est Bon</h1>
+        <div id="cible" style="font-size: 24px; font-weight: bold; margin-bottom: 20px;"></div>
+        <div id="buttons" class="button-container justify-content-center"></div>
+        <div id="operators" class="button-container justify-content-center"></div>
+        <div id="calculs" class="button-container" style="margin-top: 20px; flex-direction: column;"></div>
+        <div id="current_number" class="button-container" style="margin-top: 20px; flex-direction: column; color: #356047"></div>
+
+        <!-- Conteneur pour le bouton Valider -->
+        <div id="validateContainer" style="margin-top: 20px;">
+            <button id="validateButton" onclick="validateResult()">Valider</button>
+        </div>
+
+        <!-- Conteneur pour Rejouer et Retourner à la page d'accueil -->
+        <div id="secondaryButtons" style="margin-top: 40px; display: flex; justify-content: center; gap: 10px;">
+            <button id="rejouerButton" onclick="rejouer()">Rejouer</button>
+            <button id="retourButton" onclick="redirigerVers('/'); viderListeJoueurs()">Accueil</button>
+        </div>
+
+        <div id="scores" style="margin-top: 20px; font-size: 18px; font-weight: bold;">
+            
+            <!-- Les noms des joueurs et leurs scores seront injectés ici -->
+        </div>
+    </div>  
+
+
+    <script>
+        var socket = io();
+        let currentCalculation = []; // Tableau pour stocker les éléments du calcul en cours
+        let availableNumbers = []; // Liste des nombres disponibles (initiaux et résultats intermédiaires)
+        let usedNumbers = new Set(); // Ensemble des indices des nombres déjà utilisés
+        let lastResult = null; // Dernier résultat créé
+
+
+        // Lorsque les nombres sont reçus
+        socket.on('nombres_tires', (data) => {
+            const { nombres, cible } = data;
+
+            availableNumbers = nombres;
+            console.log(nombres)
+            updateButtons();
+
+            // Afficher le nombre cible
+            const cibleContainer = document.getElementById('cible');
+            cibleContainer.textContent = `Vous devez trouver : ${cible}`;
+        });
+
+        // Ajouter les boutons des opérateurs
+        const operators = ['+', '-', 'x', '/'];
+        const operatorsContainer = document.getElementById('operators');
+        operators.forEach((operator) => {
+            const operatorButton = document.createElement('button');
+
+            operatorButton.className = 'boutton-operateurs';
+
+            operatorButton.textContent = operator;
+            operatorButton.onclick = () => handleOperatorClick(operator);
+            operatorsContainer.appendChild(operatorButton);
+        });
+
+        // Mettre à jour l'affichage des boutons
+        function updateButtons() {
+            console.log("je créer les boutons")
+            const buttonsContainer = document.getElementById('buttons');
+            buttonsContainer.innerHTML = ''; // Vider les anciens boutons
+
+            console.log('nouveaux nombres tirés : ',availableNumbers)
+
+            // Créer un bouton pour chaque nombre disponible
+            availableNumbers.forEach((nombre, index) => {
+                const button = document.createElement('button');
+                button.textContent = nombre;
+
+                button.className='boutton-nombres'
+                
+
+                if (usedNumbers.length != 0) {
+
+                    // Désactiver le bouton s'il est déjà utilisé
+                    if (usedNumbers.has(index)) {
+                        button.disabled = true;
+                        button.style.opacity = '0.5';
+                    } else {
+                        console.log("hehehehe")
+                        button.onclick = () => {
+                            console.log("JE SUIS LA ")
+                            handleButtonClick(nombre, index, button)
+                        };
+                    }
+                } else {
+                    console.log("hehehehe")
+                    button.onclick = () => {
+                        console.log("JE SUIS LA ")
+                        handleButtonClick(nombre, index, button)
+                    };
+                }
+
+                buttonsContainer.appendChild(button);
+            });
+        }
+
+        // Gérer le clic sur un nombre
+        function handleButtonClick(nombre, index, button) {
+            console.log("test", currentCalculation)
+            if (currentCalculation.length === 0 || currentCalculation.length % 2 === 0) {
+                currentCalculation.push({ value: nombre, index: index });
+                button.disabled = true; // Désactiver immédiatement
+                button.style.opacity = '0.5';
+                console.log('test de usedNumbers',usedNumbers)
+                usedNumbers.add(index); // Marquer cet index comme utilisé
+                updateDisplay();
+            }
+        }
+
+        // Gérer le clic sur un opérateur
+        function handleOperatorClick(operator) {
+            if (currentCalculation.length % 2 !== 0) {
+                currentCalculation.push(operator);
+                updateDisplay();
+            }
+        }
+
+        // Met à jour l'affichage du calcul en cours
+        function updateDisplay() {
+            const calculsContainer = document.getElementById('calculs');
+            calculsContainer.innerHTML = ''; // Vider le contenu précédent
+
+            // Afficher chaque élément du calcul
+            const currentText = currentCalculation
+                .map((element) => (typeof element === 'object' ? element.value : element))
+                .join(' ');
+            const p = document.createElement('p');
+            p.textContent = currentText;
+
+            // Si le calcul est complet (nombre, opérateur, nombre), effectuer l'opération
+            if (currentCalculation.length === 3) {
+                const result = calculateResult();
+                calculsContainer.appendChild(p);
+
+                // Ajouter le résultat comme un nouveau nombre disponible
+                availableNumbers.push(result);
+                updateButtons(); // Met à jour les boutons pour inclure le résultat
+
+                lastResult = result; // Sauvegarder le dernier résultat
+                const currentNumber = document.getElementById('current_number');
+                currentNumber.innerHTML = `<p>${result}</p>`;
+
+                currentCalculation = []; // Réinitialiser le calcul
+            } else {
+                calculsContainer.appendChild(p);
+            }
+        }
+
+        // Effectuer le calcul
+        function calculateResult() {
+            const num1 = currentCalculation[0].value;
+            const operator = currentCalculation[1];
+            const num2 = currentCalculation[2].value;
+
+            let result;
+            switch (operator) {
+                case '+':
+                    result = num1 + num2;
+                    break;
+                case '-':
+                    result = num1 - num2;
+                    break;
+                case 'x':
+                    result = num1 * num2;
+                    break;
+                case '/':
+                    result = num2 !== 0 ? num1 / num2 : 0; // Éviter la division par zéro
+                    break;
+                default:
+                    result = 0;
+            }
+            return Math.round(result * 100) / 100; // Arrondir le résultat pour éviter les erreurs flottantes
+        }
+
+        const path = window.location.pathname;
+        const numJoueur = path.split('/').pop(); // extrait "1" dans "/game/1"
+
+        console.log("numJoueur:", numJoueur); // vérifier en console
+
+        function validateResult() {
+            if (lastResult !== null) {
+                socket.emit('valider_resultat', { joueur: numJoueur, resultat: lastResult });
+
+                const button = document.getElementById('validateButton');
+                button.disabled = true;
+                button.style.opacity = '0.5';
+
+                // Ajouter une logique ici pour valider le résultat
+                console.log("Résultat validé !");
+            }
+        }
+
+        // Variable globale pour stocker les joueurs
+        let joueursConnectes = [];
+
+        // Récupération de la liste des joueurs au chargement ou sur demande
+        socket.emit('demandeJoueurs');
+
+        // Mise à jour de la liste locale lorsque le serveur envoie les joueurs
+        socket.on('listeJoueurs', (joueurs) => {
+            joueursConnectes = joueurs; // Mise à jour de la variable globale
+            console.log("Liste des joueurs :", joueursConnectes);
+        });
+
+        socket.on('scores_mis_a_jour', (scores) => {
+            const scoresContainer = document.getElementById('scores');
+            scoresContainer.innerHTML = '';
+            const sc = document.createElement('sc')
+            sc.textContent = 'Scores : '
+            scoresContainer.appendChild(sc)
+            Object.entries(scores).forEach(([joueur, score]) => {
+                const nomJoueur = joueursConnectes[joueur - 1]; // Les indices des joueurs commencent à 0
+                const p = document.createElement('p')
+                p.textContent = `${nomJoueur} : ${score} points`
+                scoresContainer.appendChild(p)
+            });
+        });
+
+        socket.on('en_attente', (data) => {
+            alert(data.message);
+        });
+
+        function rejouer() {
+            // Envoi au serveur pour relancer la partie sans réinitialiser les scores
+            socket.emit('rejouer');
+
+            
+
+
+            usedNumbers.clear(); // Réinitialiser les nombres utilisés
+            document.getElementById('validateButton').disabled = false
+            // Mettre à jour l'affichage pour permettre l'utilisation de tous les boutons
+            updateButtons();
+
+        }
+
+        // Écouter l'événement pour indiquer que la partie a été relancée
+        socket.on('partieRelancee', (data) => {
+            console.log(`hey ${data['cible']}`)
+            currentCalculation = []
+
+            // Mettre à jour l'affichage des nouveaux nombres et de la cible
+            let usedNumbers = new Set();
+
+            updateButtons();
+
+            document.getElementById('calculs').innerHTML = '';
+            document.getElementById('current_number').innerHTML = '';
+
+            
+            console.log(usedNumbers)
+            const cibleContainer = document.getElementById('cible');
+            cibleContainer.textContent = `Vous devez trouver : ${data.cible}`;
+            document.getElementById('validateButton').disabled = false; 
+            document.getElementById('validateButton').style.opacity = '1';
+        });
+
+        socket.on('resetButtons', () => {
+            // Réinitialiser les nombres utilisés pour tous les joueurs
+            usedNumbers.clear();
+
+            // Mettre à jour les boutons et réactiver tous les boutons
+            updateButtons();
+        });
+
+        function redirigerVers(route) {
+            fetch(route, {
+                method: 'GET'
+            }).then(response => {
+                if (response.ok) {
+                    window.location.href = route;
+                } else {
+                    console.error('Erreur lors de la redirection vers ' + route);
+                }
+            }).catch(error => {
+                console.error('Erreur de la requête fetch :', error);
+            });
+        }
+
+        function viderListeJoueurs(){
+            socket.emit('viderLJ')
+            console.log('JE VIDE LA LISTE DES JOUEURS')
+        }
+
+
+
+
+        // Demander les nombres au serveur
+        socket.emit('connectCB');
+
+    </script>
+
+
+
+</body>
+
+</html>
