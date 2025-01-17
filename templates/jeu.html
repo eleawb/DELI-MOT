@@ -134,7 +134,9 @@
     <img class="button-image" src="{{ url_for('static', filename='indice.png') }}" width="50" onclick="indiceClick()">
     <div id="resultats" class="mt-4"></div>
     <button id="rejouer" class="mt-3" style="display: none;">Rejouer</button>
-
+    <div>
+      <ul id="mots-list"></ul>
+  </div>
   </div>
 
   <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
@@ -345,8 +347,6 @@
 
 
     async function checkAllWordsSubmitted() {
-
-
         try {
             const wordsResponse = await fetch('/getWords');
             if (!wordsResponse.ok) {
@@ -355,11 +355,20 @@
 
             const wordsData = await wordsResponse.json();
 
+            // Met à jour l'affichage des mots soumis avec les noms des joueurs
+            const motsListElement = document.getElementById('mots-list');
+            motsListElement.innerHTML = ""; // Réinitialise la liste des mots
+
+            wordsData.mots_joueurs.forEach(entry => {
+                const listItem = document.createElement('li');
+                listItem.textContent = `${entry.joueur} a proposé : ${entry.mot}`;
+                motsListElement.appendChild(listItem);
+            });
+
             // Vérifie si le nombre de mots soumis correspond au nombre de joueurs
             if (wordsData.mots_joueurs.length === nb_joueurs || timeLimitReached) {
-                countdownElement.textContent = "Partie finie !"
+                countdownElement.textContent = "Partie finie !";
 
-                
                 const motOptimalResponse = await fetch('/motOpti');
                 if (!motOptimalResponse.ok) {
                     throw new Error("Erreur lors de la récupération du mot optimal");
@@ -367,18 +376,13 @@
 
                 const motOptimalData = await motOptimalResponse.json();
 
-                submitButton.style.display = "none"
+                submitButton.style.display = "none";
 
-                alert(`Partie finie ! L'un des mots optimaux etait : ${motOptimalData.motOpti}`)
-                resultatsDiv.innerHTML = `<p>L'un des mots  optimaux etait : ${motOptimalData.motOpti} </p>`;
-                document.querySelector('.target-area').style.display = 'none'; 
-                document.querySelector('.cards-container').style.display = 'none'; 
+                resultatsDiv.innerHTML = `<p>L'un des mots optimaux était : ${motOptimalData.motOpti}</p>`;
+                document.querySelector('.target-area').style.display = 'none';
+                document.querySelector('.cards-container').style.display = 'none';
                 document.querySelector('.indice').style.display = 'none';
-                
-
-
-
-
+                document.querySelector('.button-image').style.display = 'none';
             } else {
                 console.log(`Mots soumis : ${wordsData.mots_joueurs}`);
             }
@@ -386,6 +390,7 @@
             alert(`Erreur : ${error.message}`);
         }
     }
+
 
     let clickCount = 0;
 

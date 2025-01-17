@@ -119,6 +119,7 @@ mots_joueurs = []
 def submit_word():
     mot = request.json.get('word')
     nom_joueur = request.json.get('nom_joueur')
+    
     # Vérification de l'existence du mot dans le dictionnaire
     with open('listemotfr.txt', 'r', encoding='utf-8') as file:
         mots = file.read().splitlines()
@@ -127,7 +128,7 @@ def submit_word():
             return jsonify({"error": f"Attention, {mot} n'est pas dans le dictionnaire."}), 400
         else:
             print(f"Mot reçu : {mot}")
-            mots_joueurs.append(mot)
+            mots_joueurs.append({"mot": mot, "joueur": nom_joueur})
             print(f"Liste des mots : {mots_joueurs}")
             
             # Émettre un événement pour informer tous les clients que la liste a changé
@@ -367,11 +368,10 @@ def handle_connect():
 
 @socketio.on('viderLJ')
 def viderLJ():
-    global noms_joueursCB
     noms_joueursCB = []
     print("JE VIDE LA LISTE DES JOUEURS", noms_joueursCB)
 
-
+    
 @socketio.on('entreeCB')
 def handle_entreeCB(nom_joueur):
     if len(noms_joueursCB) < nb_joueurs:

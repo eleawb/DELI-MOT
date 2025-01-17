@@ -55,19 +55,18 @@
 
 
         function entrerDansLaPartie() {
-            nomJoueur = document.getElementById('nom').value;  // Changer 'pseudo' à 'nom'
-            if (nomJoueur) {
-                socket.emit('nom', nomJoueur); // Émet le nom pour le stocker sur le serveur
-                socket.emit('entree', nomJoueur);
+            nomJoueur = document.getElementById('nom').value; 
+            socket.emit('nom', nomJoueur); // Émet le nom pour le stocker sur le serveur
+            socket.emit('entree', nomJoueur);
 
                  // Désactivation de l'input et du bouton après avoir cliqué sur "Rejoindre"
-                document.getElementById('nom').disabled = true
-                document.getElementById('entrer').disabled = true
+            document.getElementById('nom').disabled = true
+            document.getElementById('entrer').disabled = true
 
-                // Enregistrer le nom du joueur dans le localStorage
-                localStorage.setItem('nomJoueur', nomJoueur)
-            }
+
+            console.log("J'ai bien recup le nom du joueur : ", nomJoueur)
         }
+
 
         function updateStatuts(nomsJoueurs) {
             const statutsElement = document.getElementById('statuts');
