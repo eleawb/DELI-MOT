@@ -227,7 +227,7 @@
                             if (!dejaVu.includes(voisin) && Object.keys(this.tuiles).includes(voisin.toString())){ // que le voisin ne soit pas dans déjà vu et qu'il soit inclus dans tuiles
                                 console.log("VOISIN TRAITE : ",voisin) ; console.log("ETAT DE DEJA VU PA : ",dejaVu)
                                 pile.push(voisin)
-                                dejaVu.push(voisin)
+                                dejaVu.push(voisin.toString())
                                 console.log("ETAT PILE : ",pile)
                                 console.log("ETAT DEJA VU : ",dejaVu)
                             }
@@ -337,7 +337,7 @@
             //verification de la connexité
             console.log("CASES CONNUS : ",casesConnus)
             grilleTest = new Grille(casesConnus,cases)
-            grilleTest.verifCasesConnexes()
+            console.log("GRILLE VERIFIEE : ",grilleTest.verifCasesConnexes())
 
             socket.emit("validerMotBS", { 'H': tabMotsH, 'V': tabMotsV })
         }
