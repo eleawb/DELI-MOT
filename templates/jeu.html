@@ -73,6 +73,7 @@
       font-weight: bold;
       padding: 10px 20px;
       cursor: pointer;
+      margin-right: 10px;
     }
     #envoi:hover {
       background-color: #2d4e3b; /* Un peu plus foncé au survol */
@@ -106,17 +107,31 @@
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       z-index: 9999; /* S'assure que le timer reste au-dessus des autres éléments */
       }
+
+      .button-image {
+        transition: opacity 0.3s ease;  /* Transition pour un effet de fondu */
+      }
+
+      /* Effet au survol */
+      .button-image:hover {
+        cursor: pointer;  /* Le curseur devient celui d'un bouton */
+        opacity: 0.5;  /* L'image devient légèrement plus foncée */
+      }
+
   </style>
 </head>
 <body class="d-flex justify-content-center align-items-center min-vh-100">
 
   <div class="timer" id="countdown">C'est parti !</div>
 
+
   <div class="container mt-5 text-center" id="whole-container">
     <h1>Jeu du Mot le Plus Long</h1>
     <div class="cards-container" id="cards-container"></div>
     <div class="target-area empty" id="targetArea"></div>
+    <div class="indice" id="indice"></div>
     <button id="envoi" class="mt-3">Envoyer</button>
+    <img class="button-image" src="{{ url_for('static', filename='indice.png') }}" width="50" onclick="indiceClick()">
     <div id="resultats" class="mt-4"></div>
     <button id="rejouer" class="mt-3" style="display: none;">Rejouer</button>
 
@@ -145,6 +160,7 @@
     const targetArea = document.getElementById("targetArea");
     const submitButton = document.getElementById("envoi");
     const resultatsDiv = document.getElementById("resultats");
+    const indiceDiv = document.getElementById("indice")
     let letters = [];
     let word = [];
 
@@ -328,7 +344,6 @@
     }
 
 
-
     async function checkAllWordsSubmitted() {
 
 
@@ -354,9 +369,13 @@
 
                 submitButton.style.display = "none"
 
-                alert(`Partie finie ! Le mot optimal était :${motOptimalData.motOpti}`)
-
+                alert(`Partie finie ! L'un des mots optimaux etait : ${motOptimalData.motOpti}`)
+                resultatsDiv.innerHTML = `<p>L'un des mots  optimaux etait : ${motOptimalData.motOpti} </p>`;
+                document.querySelector('.target-area').style.display = 'none'; 
+                document.querySelector('.cards-container').style.display = 'none'; 
+                document.querySelector('.indice').style.display = 'none';
                 
+
 
 
 
@@ -366,6 +385,58 @@
         } catch (error) {
             alert(`Erreur : ${error.message}`);
         }
+    }
+
+    let clickCount = 0;
+
+    async function indiceClick(){
+      const motOptimalResponse = await fetch('/motOpti');
+                if (!motOptimalResponse.ok) {
+                    throw new Error("Erreur lors de la récupération du mot optimal");
+                }
+
+      const motOptimalData = await motOptimalResponse.json();
+      const motOpti = motOptimalData.motOpti;
+      const typeMot = motOptimalData.typeMot; // Type grammatical du mot
+      const def = motOptimalData.def;
+
+      clickCount++;  // Incrémente le nombre de clics
+  
+
+      if (clickCount === 1) {
+        
+        console.log("Premier clic : recherche du nombres de lettre");
+        console.log(motOpti.length)
+        indiceDiv.innerHTML = `<p>Indice 1: Le mot est de ${motOpti.length} lettres. </p>`;
+        
+      } else if (clickCount === 2) {
+
+        console.log("Deuxième clic : recherche du type du mot");
+        
+        console.log(typeMot)
+        indiceDiv.innerHTML = `<p>Indice 2: Le mot est un ${typeMot}. </p>`;
+
+      } else if (clickCount === 3) {
+
+        console.log("Troisième clic : Premiere lettre du mot");
+        
+        console.log(motOpti[0])
+        indiceDiv.innerHTML = `<p>Indice 3: La première lettre du mot est ${motOpti[0]}. </p>`;
+
+      } else if (clickCount === 4) {
+
+        console.log("Quatrième clic : Action 4");
+
+        console.log(def);
+        indiceDiv.innerHTML = `<p>Indice 4 : ${def}</p>`;
+
+      
+        console.log("Plus de clics possibles.");
+      
+        document.querySelector('.button-image').style.display = 'none'; // Cache totalement l'image
+
+      }
+
     }
 
     /*
