@@ -48,6 +48,7 @@
         let nomJoueur = "";
         let numJoueur = 0;
 
+
         socket.on('majJoueurs', data => {
             updatePlayerList(data.map(player => player.nom));
             updateStatuts(data.map(player => player.nom));
@@ -116,7 +117,7 @@
         });
 
         socket.on('partiePrête', data => {
-            window.location.href = '/jeu';  // Redirige vers la page de jeu
+            window.location.href = '/jeu/'+nomJoueur;  // Redirige vers la page de jeu
         });
 
         function updatePlayerList(nomsJoueurs) {

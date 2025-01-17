@@ -30,8 +30,8 @@ def MLPL():
 def connection2():
     return render_template('connection2.html')
 
-@app.route('/jeu')
-def jeu():
+@app.route('/jeu/<variable>')
+def jeu(variable):
     return render_template('jeu.html')
 
 @app.route('/jeu2/<variable>')
@@ -131,10 +131,15 @@ def submit_word():
             mots_joueurs.append({"mot": mot, "joueur": nom_joueur})
             print(f"Liste des mots : {mots_joueurs}")
             
+            if len(mots_joueurs) == 2:
             # Émettre un événement pour informer tous les clients que la liste a changé
-            socketio.emit('wordSubmitted', {'mots_joueurs': mots_joueurs})
+                socketio.emit('wordSubmitted', {'mots_joueurs': mots_joueurs})
+                
+                return jsonify({"message": "Mot reçu avec succès"}), 200
             
-            return jsonify({"message": "Mot reçu avec succès"}), 200
+            else:
+                return jsonify({"message": "Mot reçu avec succès"}), 200
+
 
 @app.route('/getWords', methods=['GET'])
 def get_words():
