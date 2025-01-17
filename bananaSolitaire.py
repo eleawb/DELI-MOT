@@ -328,6 +328,10 @@ def bananaS():
 def bananaC():
     return render_template('bananaC.html')
 
+@app.route('/bananaCa')
+def bananaCa():
+    return render_template('bananaCa.html')
+
 
 @socketio.on("validerMotBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale
@@ -355,13 +359,12 @@ def validerMotBSJuste(tabMots): #envoie qu'au gagnant
     print("TABMOT[V] : ",tabMots['V'])
     boolRep = True
     for mot in tabMots['H'] :
-        if len(mot)>0 : 
-            
-            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+        if len(mot)>1 and " " not in mot : 
+            print("le mot : "+mot+" est "+("dans le dico"if motdansledico(mot) else"pas dans le dico"))
             boolRep = boolRep & motdansledico(mot)
     for mot in tabMots['V'] :
-        if len(mot)>1 and " " not in mot:
-            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+        if len(mot)>1 and " " not in mot :
+            print("le mot : "+mot+" est "+("dans le dico"if motdansledico(mot) else"pas dans le dico"))
             boolRep = boolRep & motdansledico(mot)
     print("boolRep ETAT FINALE : ",boolRep)
     emit("BSMotValider",boolRep)
@@ -390,7 +393,11 @@ def piocheBS(num):
     print("Une pioche a été effectué de ",num)
     if num <= len(regime) :
         pioche = tirernlettreB(num,regime)
-
+        print("PIOCHE DE : ",pioche)
+        strP = ""
+        for l in pioche :
+            strP+=l
+        print("EN LETTRE CA FAIT : ",strP)
         emit("piocheBS",pioche)
     else :
         emit("piocheEchouee")
