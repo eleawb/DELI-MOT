@@ -5,10 +5,10 @@ import math
 
 class BananaSolver :
     def __init__(self,optiMot):
-        self.grille = [['.' for i in range(len(optiMot))] for i in range (len(optiMot))]
+        self.grille = [['.' for i in range(len(optiMot)+10)] for i in range (len(optiMot)+10)]
         self.largeur = len(optiMot)
         self.milieu = math.floor(len(optiMot)//2)
-        self.grille[self.milieu] = list(optiMot) 
+        self.grille[self.milieu] = ['.' for i in range(5)]+list(optiMot) +['.' for i in range(5)]
 
     def affichage(self):
         print("[")
@@ -268,23 +268,36 @@ class BananaSolver :
 
 
 
+def listemotposs(cl,lsup):
+    cl=cl+lsup
+    res=[]
+    i = 0
+    while i<(len(limots)-1):
+        copiel=list(cl)
+        if lettredansmot(copiel,limots[i]) and lsup in limots[i]:
+            for l in range(len(limots[i])):
+                if limots[i][l] == lsup:
+                    pl = l
+            res.append((limots[i].upper(),pl))
+        i+=1
+    return res
     
 
-
-
+"""
 def listemotposs(cl, lsup):
-    # Convertir cl en un set pour des recherches rapides
+    # Convertir cl en set pour des recherches plus rapides
     cl_set = set(cl)
     
-    # Pré-filtrer les mots qui contiennent lsup
-    res = [
-        (mot.upper(), mot.index(lsup))
-        for mot in limots
-        if lsup in mot and lettredansmot(cl_set, mot)
-    ]
+    res = []
+    for mot in limots:
+        if lettredansmot(cl_set, mot) and lsup in mot:
+            # Trouver l'indice de lsup dans mot
+            pl = mot.index(lsup)
+            # Ajouter le mot en majuscule et l'indice de lsup
+            res.append((mot.upper(), pl))
+    
     return res
-
-
+"""
 
 
 
@@ -294,6 +307,7 @@ def resoudre(ll):
     bs=BananaSolver(optimot)
     for l in optimot:
         ll=ll.replace(l ,"", 1)
+        bs.affichage()
     i=0
     while len(ll)>0:
         
@@ -301,6 +315,7 @@ def resoudre(ll):
             mot=bs.encol(ll)
             if mot==None:
                 mot = bs.enligne(ll)
+                print("en ligne pcq pas de sol en colonne " )
                 bs.affichage()
                 for l in mot:
                     ll=ll.replace(l , "", 1)
@@ -320,6 +335,7 @@ def resoudre(ll):
                 print(ll)
             else:
                 mot = bs.encol(ll)
+                print("en col pcq pas de sol en ligne " )
                 bs.affichage()
                 for l in mot:
                     ll=ll.replace(l , "", 1)
@@ -330,12 +346,12 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(144)
+tirage=tirernlettre(24)
 res=""
 for l in tirage:
     res+=l
 print(res)
-resoudre(res)
+resoudre("HAEZBHATYUEIOPMAE")
 
 
 """
