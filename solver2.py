@@ -5,10 +5,10 @@ import math
 
 class BananaSolver :
     def __init__(self,optiMot):
-        self.grille = [['.' for i in range(len(optiMot))] for i in range (len(optiMot))]
+        self.grille = [['.' for i in range(len(optiMot)+10)] for i in range (len(optiMot)+10)]
         self.largeur = len(optiMot)
         self.milieu = math.floor(len(optiMot)//2)
-        self.grille[self.milieu] = list(optiMot) 
+        self.grille[self.milieu] = ['.' for i in range(5)]+list(optiMot) +['.' for i in range(5)]
 
     def affichage(self):
         print("[")
