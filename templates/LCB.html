@@ -13,17 +13,18 @@
             /* Vert foncé */
             font-weight: bold;
             margin-top: 50px;
-            position: fixed; 
-            top: 0; 
-            left: 50%; 
-            transform: translateX(-50%); 
-            padding: 10px; 
-            background-color: white; 
-            z-index: 1000; 
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px;
+            background-color: white;
+            z-index: 1000;
         }
 
         .container {
-            margin-top: 60px; /* Ajoute un espace pour compenser le titre en haut */
+            margin-top: 60px;
+            /* Ajoute un espace pour compenser le titre en haut */
         }
 
         .button-container {
@@ -83,8 +84,6 @@
         #scores {
             color: #356047;
         }
-
-        
     </style>
 </head>
 
@@ -95,7 +94,8 @@
         <div id="buttons" class="button-container justify-content-center"></div>
         <div id="operators" class="button-container justify-content-center"></div>
         <div id="calculs" class="button-container" style="margin-top: 20px; flex-direction: column;"></div>
-        <div id="current_number" class="button-container" style="margin-top: 20px; flex-direction: column; color: #356047"></div>
+        <div id="current_number" class="button-container"
+            style="margin-top: 20px; flex-direction: column; color: #356047"></div>
 
         <!-- Conteneur pour le bouton Valider -->
         <div id="validateContainer" style="margin-top: 20px;">
@@ -105,14 +105,14 @@
         <!-- Conteneur pour Rejouer et Retourner à la page d'accueil -->
         <div id="secondaryButtons" style="margin-top: 40px; display: flex; justify-content: center; gap: 10px;">
             <button id="rejouerButton" onclick="rejouer()">Rejouer</button>
-            <button id="retourButton" onclick="redirigerVers('/'); viderListeJoueurs()">Accueil</button>
+            <button id="retourButton" onclick="redirigerEtVider()">Accueil</button>
         </div>
 
         <div id="scores" style="margin-top: 20px; font-size: 18px; font-weight: bold;">
-            
+
             <!-- Les noms des joueurs et leurs scores seront injectés ici -->
         </div>
-    </div>  
+    </div>
 
 
     <script>
@@ -155,15 +155,15 @@
             const buttonsContainer = document.getElementById('buttons');
             buttonsContainer.innerHTML = ''; // Vider les anciens boutons
 
-            console.log('nouveaux nombres tirés : ',availableNumbers)
+            console.log('nouveaux nombres tirés : ', availableNumbers)
 
             // Créer un bouton pour chaque nombre disponible
             availableNumbers.forEach((nombre, index) => {
                 const button = document.createElement('button');
                 button.textContent = nombre;
 
-                button.className='boutton-nombres'
-                
+                button.className = 'boutton-nombres'
+
 
                 if (usedNumbers.length != 0) {
 
@@ -197,7 +197,7 @@
                 currentCalculation.push({ value: nombre, index: index });
                 button.disabled = true; // Désactiver immédiatement
                 button.style.opacity = '0.5';
-                console.log('test de usedNumbers',usedNumbers)
+                console.log('test de usedNumbers', usedNumbers)
                 usedNumbers.add(index); // Marquer cet index comme utilisé
                 updateDisplay();
             }
@@ -318,9 +318,9 @@
 
         function rejouer() {
             // Envoi au serveur pour relancer la partie sans réinitialiser les scores
-            socket.emit('rejouer');
+            socket.emit('rejouerLCB');
 
-            
+
 
 
             usedNumbers.clear(); // Réinitialiser les nombres utilisés
@@ -343,11 +343,11 @@
             document.getElementById('calculs').innerHTML = '';
             document.getElementById('current_number').innerHTML = '';
 
-            
+
             console.log(usedNumbers)
             const cibleContainer = document.getElementById('cible');
             cibleContainer.textContent = `Vous devez trouver : ${data.cible}`;
-            document.getElementById('validateButton').disabled = false; 
+            document.getElementById('validateButton').disabled = false;
             document.getElementById('validateButton').style.opacity = '1';
         });
 
@@ -359,21 +359,16 @@
             updateButtons();
         });
 
-        function redirigerVers(route) {
-            fetch(route, {
-                method: 'GET'
-            }).then(response => {
-                if (response.ok) {
-                    window.location.href = route;
-                } else {
-                    console.error('Erreur lors de la redirection vers ' + route);
-                }
-            }).catch(error => {
-                console.error('Erreur de la requête fetch :', error);
-            });
+        function redirigerEtVider() {
+            socket.emit('redirigerTousVersAccueilLCB')
         }
 
-        function viderListeJoueurs(){
+        socket.on('redirigerVersAccueilLCB', function () {
+            viderListeJoueurs()
+            window.location.href = '/';  // Rediriger vers la page d'accueil
+        });
+
+        function viderListeJoueurs() {
             socket.emit('viderLJ')
             console.log('JE VIDE LA LISTE DES JOUEURS')
         }
