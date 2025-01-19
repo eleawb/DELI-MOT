@@ -84,6 +84,12 @@ def enleverNLettres(tab,n):
         lSup.append(tab.pop(0))
     return lSup
 
+def enleverNLettresRand(tab,n):
+    lSup = []
+    for i in range(n):
+        lSup.append(tab.pop(random.randint(0, len(tab)-1)))
+    return lSup
+
 #AJOUT DE YASIR
 lettresPourOptiMot = tirernlettre(64) #le deck
 lettres_motOpti = enleverNLettres(lettresPourOptiMot,5)
@@ -264,34 +270,34 @@ def tourInnit():
 
 
 lettresB = [
-  'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 
-  'B', 'B', 'B',
-  'C', 'C', 'C', 'C',
-  'D', 'D', 'D', 'D',
-  'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E', 'E',
-  'F', 'F', 'F',
-  'G', 'G',
-  'H', 'H',
-  'I', 'I', 'I', 'I', 'I', 'I', 'I', 'I', 'I', 'I', 'I', 'I',
-  'J',
-  'K',
-  'L', 'L', 'L', 'L', 'L', 'L', 'L',
-  'M', 'M', 'M', 'M',
-  'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'N',
-  'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O',
-  'P', 'P', 'P',
-  'Q',
-  'R', 'R', 'R', 'R', 'R', 'R', 'R', 'R', 'R',
-  'S', 'S', 'S', 'S', 'S', 'S', 'S', 'S', 'S',
-  'T', 'T', 'T', 'T', 'T', 'T', 'T', 'T', 'T',
-  'U', 'U', 'U', 'U', 'U', 'U', 'U', 'U', 'U',
-  'V', 'V', 'V',
-  'W',
-  'X',
-  'Y', 'Y',
-  'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z'
+    *['A' for i in range(14)],  
+    *['B' for i in range(3)],  
+    *['C' for i in range(4)],  
+    *['D' for i in range(4)],
+    *['E' for i in range(21)], 
+    *['F' for i in range(3)],  
+    *['G' for i in range(2)],  
+    *['H' for i in range(2)],  
+    *['I' for i in range(12)], 
+    'J',  
+    'K',  
+    *['L' for i in range(7)],  
+    *['M' for i in range(4)],  
+    *['N' for i in range(9)],  
+    *['O' for i in range(9)],  
+    *['P' for i in range(3)],  
+    'Q',  
+    *['R' for i in range(9)],  
+    *['S' for i in range(9)],  
+    *['T' for i in range(9)],  
+    *['U' for i in range(9)],  
+    *['V' for i in range(3)],  
+    'W',  
+    'X',  
+    'Y',  
+    *['Z' for i in range(2)]  
 ]
-
+print("TAILLE INITIALE REGIME : ",len(lettresB))
 
 def genealeaB(tab):
     return tab[random.randint(0, len(tab)-1)] 
@@ -319,17 +325,31 @@ def lettresBS():
 def lettresBC():
     return jsonify({"letters" : regime,"mainBC":mainBC})
 
-@app.route('/bananaS')
-def bananaS():
+
+@app.route('/loginBS')
+def loginBS():
+    return render_template('loginBS.html')
+
+
+@app.route('/loginBC')
+def loginBC():
+    return render_template('loginBC.html')
+
+@app.route('/loginBCa')
+def loginBCa():
+    return render_template('loginBCa.html')
+
+@app.route('/bananaS/<variable>')
+def bananaS(variable):
     return render_template('bananaS.html')
 
 
-@app.route('/bananaC')
-def bananaC():
+@app.route('/bananaC/<variable>')
+def bananaC(variable):
     return render_template('bananaC.html')
 
-@app.route('/bananaCa')
-def bananaCa():
+@app.route('/bananaCa/<variable>')
+def bananaCa(variable):
     return render_template('bananaCa.html')
 
 
@@ -369,38 +389,244 @@ def validerMotBSJuste(tabMots): #envoie qu'au gagnant
     print("boolRep ETAT FINALE : ",boolRep)
     emit("BSMotValider",boolRep)
 
-@socketio.on("validerMotBC") #envoie à tout le monde
+
+@socketio.on("piocheBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale
-def validerMotBC(tabMots):
-    print("VALIDERMOTBC")
+def piocheBS(data):
+    if data['nbTuiles'] <= len(noms_joueursBS[data['nomJoueur']]['regime']) :
+        print("Une pioche a été effectué de ",data['nbTuiles']," tuiles par "+data['nomJoueur'])
+        pioche = enleverNLettresRand(noms_joueursBS[data['nomJoueur']]['regime'],data['nbTuiles'])
+        strP = ""
+        for l in pioche :
+            strP+=l
+        print("EN STRING CA FAIT : ",strP)
+        emit("piocheBS",{'pioche':pioche,'nbTuilesRestantes':len(noms_joueursBS[data['nomJoueur']]['regime'])})
+    else :
+        emit("piocheEchoueeBS",{'message':'La pioche a échouée.'})
+
+noms_joueursBS = {} #dictionnaire qui contient les joueurs de BANANA SOLITAIRE
+from inspect import getmembers
+from pprint import pprint
+
+
+@socketio.on('nbTuilesBS')
+def configNbTuilesBS(data):
+    pprint(data)
+    print("NOM : ",data['nomJoueur'])
+    if data['nomJoueur'] not in noms_joueursBS :
+        if data['nbTuiles']<=21 and data['nbTuiles'] > 0 :
+            num_joueur = len(noms_joueursBS)  
+            noms_joueursBS[data['nomJoueur']] = {'nbTuiles':data['nbTuiles'],'numJoueur':num_joueur}
+            print(f"{data['nomJoueur']} est entré(e) dans la partie")
+            #pprint(noms_joueursBS)
+            emit("entreeBS",{'numJoueur':num_joueur})
+        else :
+            emit("errNbTuilesBS",{'message':'Veuillez insérer un nombre de tuile compris entre 0 et 21 (compris).'})
+    else :
+        emit('nomDejaUtiliséBS', {'message': "Ce nom est déjà utilisé."})
+
+@socketio.on('quiJeSuisBS')
+def tuEsBS(data):
+    trouve = False
+    print("QUI SUIS JE ")
+    pprint(data)
+    #pprint(noms_joueursBS)
+    print("FIN QUI SUIS JE ")
+    for nom,info in noms_joueursBS.items() :
+        print("NOM : ",nom)
+        #pprint(info)
+        if info['numJoueur']==data['numJoueur'] :
+            trouve = True
+            emit('tuEsBS',{'nomJoueur':nom,'numJoueur':info['numJoueur'],'nbTuiles':info['nbTuiles']})
+    if not trouve :
+        emit('jeNeSaisPasBS',{'message':"Votre nom n'est pas enregistré dans la base de donnée."})
+
+mainBC = enleverNLettres(regime,3)
+@socketio.on('main&regimeBS')
+def mainEtRegimeBS(data):
+    print("MAIN & REGIME")
+    pprint(data)
+    noms_joueursBS[data['nomJoueur']]['regime']=lettresB.copy()
+    #pprint(noms_joueursBS)
+    emit("main&regimeBS",{'regime':lettresB})
+
+@socketio.on('ciaoJoueurBS')
+def ciaoJoueur(data):
+    print("ciao "+data['nomJoueur'])
+    numJoueurASupp = noms_joueursBS[data['nomJoueur']]['numJoueur'] ; print("numJoueur A supp : ",numJoueurASupp)
+    for nom,info in noms_joueursBS.items():
+        if info['numJoueur'] > numJoueurASupp :
+            emit("changementNumBS",{'numJoueur':info['numJoueur']},broadcast=True)
+            info['numJoueur'] -= 1
+    del noms_joueursBS[data['nomJoueur']]
+    emit("ciaoJoueurBS")
+
+@socketio.on('rejouerBS')
+def ciaoJoueur(data):
+    print(data['nomJoueur']+" veut rejouer")
+    emit("rejouerBS")
+
+#BANANA CHRONO
+
+
+noms_joueursAttenteBC = {}
+noms_joueursBC = {}
+@socketio.on('nbTuilesBC')
+def configNbTuilesBC(data):
+    pprint(data)
+    print("NOM : ",data['nomJoueur'])
+    if data['nomJoueur'] not in noms_joueursBC and data['nomJoueur'] not in noms_joueursAttenteBC :
+        if data['nbTuiles']<=21 and data['nbTuiles'] > 0 :
+            #on recherche dans la file d'attente un autre joueur ayant choisi le mm nombre de tuiles
+            trouve = False
+            for nom,nbTuiles in noms_joueursAttenteBC.items() :
+                if data['nbTuiles']==nbTuiles :
+                    #on a deux joueurs qui peuvent jouer
+                    regime = lettresB.copy()
+                    main = enleverNLettresRand(regime,data['nbTuiles'])
+                    num_joueur1 = len(noms_joueursBC)  
+                    num_joueur2 = len(noms_joueursBC)+1
+                    noms_joueursBC[nom] = {'numJoueur':num_joueur1,'nbTuiles':nbTuiles,'regime':regime,'main':main,'id':num_joueur1+num_joueur2}
+                    noms_joueursBC[data['nomJoueur']] = {'numJoueur':num_joueur2,'nbTuiles':nbTuiles,'regime':regime,'main':main,'id':num_joueur1+num_joueur2}
+                    print("Lancement d'une partie entre "+nom+" et "+data['nomJoueur']+" avec ",nbTuiles," tuiles.")
+                    emit("entreeBC",{'numJoueur':num_joueur2,'nomJoueur':data['nomJoueur']})
+                    emit("entreeBC",{'numJoueur':num_joueur1,'nomJoueur':nom},broadcast=True)
+                    trouve = True
+                    del noms_joueursAttenteBC[nom]
+            if not trouve :
+                noms_joueursAttenteBC[data['nomJoueur']]=data['nbTuiles']
+                emit("attenteJoueurBC")
+        else :
+            emit("errNbTuilesBC",{'message':'Veuillez insérer un nombre de tuile compris entre 0 et 21 (compris).'})
+    else :
+        emit('nomDejaUtiliséBC', {'message': "Ce nom est déjà utilisé."})
+
+@socketio.on('quiJeSuisBC')
+def tuEsBC(data):
+    trouve = False
+    print("QUI SUIS JE ")
+    pprint(data)
+    #pprint(noms_joueursBC)
+    print("FIN QUI SUIS JE ")
+    for nom,info in noms_joueursBC.items() :
+        print("NOM : ",nom)
+        #pprint(info)
+        if info['numJoueur']==data['numJoueur'] :
+            trouve = True
+            emit('tuEsBC',{'nomJoueur':nom,'numJoueur':info['numJoueur'],'nbTuiles':info['nbTuiles'],'id':info['id']})
+    if not trouve :
+        emit('jeNeSaisPasBC',{'message':"Votre nom n'est pas enregistré dans la base de donnée."})
+
+@socketio.on('main&regimeBC')
+def mainEtRegimeBC(data):
+    print("MAIN & REGIME")
+    pprint(data)
+    #pprint(noms_joueursBC)
+    emit("main&regimeBC",{'main':noms_joueursBC[data['nomJoueur']]['main'],'regime':noms_joueursBC[data['nomJoueur']]['regime']})
+
+@socketio.on('ciaoJoueurBC')
+def ciaoJoueurBC(data):
+    #permet de revenir à l'accueil, les deux joueurs de la partie reviennent à l'accueil
+    print("ciao "+data['nomJoueur'])
+    nomsASupp = []
+    numASupp = 1000
+    for nom,info in noms_joueursBC.items() :
+        if info['id'] == data['id'] :
+            emit("ciaoJoueurBC",{'nomJoueur':nom}) #il va le recevoir plusieurs fois, à améliorer
+            emit("ciaoJoueurBC",{'nomJoueur':nom},broadcast=True)
+            nomsASupp.append(nom)
+            numASupp = info['numJoueur']
+    for nom,info in noms_joueursBC.items() :
+        if info['numJoueur']>numASupp :
+            info['numJoueur'] -= 1
+            emit("changementNumBC",{'numJoueur':info['numJoueur']},broadcast=True)
+    for nom in nomsASupp :
+        del noms_joueursBC[nom]
+
+
+@socketio.on('goLoginBC')
+def goLoginBC(data):
+    print(data['nomJoueur']+" veut aller au login")
+    nomsASupp = []
+    numASupp = 1000
+    for nom,info in noms_joueursBC.items() :
+        if info['id'] == data['id'] :
+            emit("goLoginBC",{'nomJoueur':nom})
+            emit("goLoginBC",{'nomJoueur':nom},broadcast=True)
+            numASupp = info['numJoueur']
+            nomsASupp.append(nom)
+    for nom,info in noms_joueursBC.items() :
+        if info['numJoueur']>numASupp :
+            emit("changementNumBC",{'numJoueur':info['numJoueur']},broadcast=True)
+            info['numJoueur'] -= 2
+    for nom in nomsASupp :
+        del noms_joueursBC[nom]
+
+
+@socketio.on("validerMotBCJuste") #doit renvoyer un booléen #étape 1 : à l'horizontale
+#étape 2 : à la verticale
+def validerMotBCJuste(data): #envoie qu'au gagnant
+    tabMots = data['tabMots']
+    print("VALIDERMOTBSJuste")
     print("TABMOT[H] : ",tabMots['H'])
     print("TABMOT[V] : ",tabMots['V'])
     boolRep = True
     for mot in tabMots['H'] :
-        if len(mot)>1 and " " not in mot: 
-            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+        if len(mot)>1 and " " not in mot : 
+            print("le mot : "+mot+" est "+("dans le dico"if motdansledico(mot) else"pas dans le dico"))
             boolRep = boolRep & motdansledico(mot)
     for mot in tabMots['V'] :
-        if len(mot)>1 and " " not in mot:
-            print("le mot : "+mot+" est un mot : "+("1"if motdansledico(mot) else"0"))
+        if len(mot)>1 and " " not in mot :
+            print("le mot : "+mot+" est "+("dans le dico"if motdansledico(mot) else"pas dans le dico"))
             boolRep = boolRep & motdansledico(mot)
     print("boolRep ETAT FINALE : ",boolRep)
-    socketio.emit("BSMotValider",boolRep)
+    for nom,info in noms_joueursBC.items():
+        print(nom+" a l'id : ",info['id']," comparé à l'id : ",data['id'])
+        if info['id']==data['id'] :
+            print(nom+" est in")
+            emit("BCMotValider",{'boolRep':boolRep,'nomJoueurV':nom,'nomJoueurJ':data['nomJoueur']})
+            emit("BCMotValider",{'boolRep':boolRep,'nomJoueurV':nom,'nomJoueurJ':data['nomJoueur']},broadcast=True)
 
-@socketio.on("piocheBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
-#étape 2 : à la verticale
-def piocheBS(num):
-    print("Une pioche a été effectué de ",num)
-    if num <= len(regime) :
-        pioche = tirernlettreB(num,regime)
-        print("PIOCHE DE : ",pioche)
-        strP = ""
-        for l in pioche :
-            strP+=l
-        print("EN LETTRE CA FAIT : ",strP)
-        emit("piocheBS",pioche)
+
+#BANANA CAFE
+
+
+noms_joueursAttenteBCa = {}
+noms_joueursBCa = {}
+idPartieBCa = 0
+@socketio.on('entreeBCa')
+def entreeBCa(data):
+    global idPartieBCa
+    pprint(data)
+    print("NOM : ",data['nomJoueur'])
+    if data['nomJoueur'] not in noms_joueursBCa and data['nomJoueur'] not in noms_joueursAttenteBCa :
+        if len(noms_joueursAttenteBCa) < 8 :
+            #on recherche dans la file d'attente un autre joueur ayant choisi le mm nombre de tuiles
+            #on a deux joueurs qui peuvent jouer
+            regime = lettresB.copy()
+            num_joueur1 = len(noms_joueursBC)  
+            noms_joueursBC[data['nomJoueur']] = {'numJoueur':num_joueur1,'regime':regime,'id':idPartieBCa}
+            print(f"{data['nomJoueur']} est entré(e) dans la partie")
+            noms_joueursAttenteBCa[data['nomJoueur']] = {'numJoueur':num_joueur1}
+            socketio.emit("entreeBCa",{'numJoueur':num_joueur1,'nomJoueur':data['nomJoueur'],'idPartie':idPartieBCa,'joueursEnAttente':noms_joueursAttenteBCa,'mess':"JE 1"})
+            #emit("entreeBCa",{'numJoueur':num_joueur1,'nomJoueur':data['nomJoueur'],'idPartie':idPartieBCa,'joueursEnAttente':noms_joueursAttenteBCa, 'mess':"JE 2"},broadcast=True)
+        else :
+            emit('partiePleineBCa',{'message':'Malheureusement, la partie est pleine.'})
     else :
-        emit("piocheEchouee")
+        emit('nomDejaUtiliséBCa', {'message': "Ce nom est déjà utilisé."})
+
+
+
+@socketio.on('getDonneesBCa')
+def getDonneesBca(data):
+    print("getDonneeBCa")
+    pprint(data)
+    emit("getDonneesBCa",{'joueursEnAttente':noms_joueursAttenteBCa})
+
+
+
+
+
 
 
 

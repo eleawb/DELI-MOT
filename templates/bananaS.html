@@ -9,10 +9,12 @@
     <style>
         body {
             font-family: Arial, sans-serif;
+            background-color: gray;
         }
 
+
         h1 {
-            color: #356047;
+            color: #e9e9e9;
             /* Vert foncé */
             font-weight: bold;
             /* Gras */
@@ -32,8 +34,8 @@
             text-align: center;
             border-radius: 5px;
             /* Coins légèrement arrondis */
-            width: 60px;
-            height: 80px;
+            width: 45px;
+            height: 60px;
             line-height: 60px;
             cursor: grab;
             user-select: none;
@@ -84,8 +86,7 @@
             margin: 20px 0;
         }
 
-        .cards-container,
-        .cards-container-perso {
+        .cards-container {
             position: relative;
             /* Nécessaire si vous utilisez position:absolute sur les enfants */
         }
@@ -151,32 +152,98 @@
 </head>
 
 <body class="d-flex justify-content-center align-items-center min-vh-100">
+    <script>
+        function validerGrille() {
+            console.log("JE VALIDE LA GRILLE")
+            testDesMotsJ()
+        }
+    </script>
 
     <div class="container mt-5 text-center">
         <h1>Banana Solitaire</h1>
         <p>Voici le cadre : </p> <br>
+        <div id="messGagner"></div>
         <div id="present"></div>
         <div id="numTour"></div>
-        <div class="cards-container justify-content-center" id="cards-container"></div>
+        <div id="main"
+            style="background-color: #2d4e3b; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; width: 100%; height: auto;">
+            <div id="nosCartes">
+                <p>Votre Main : </p>
+                <div class="cards-container-perso" id="cards-container-perso"></div>
+            </div>
+            <div id="dBouttons">
+                <button id="bPioche" class="mt-3" onclick="piocherTuile()">Piocher</button>
+                <button id="bValider" class="mt-3" onclick="validerGrille()">Valider</button>
+            </div>
+            <button id="bAccueil" class="mt-3" onclick="goAccueil()">Acceuil</button>
+            <button id="bAccueil" class="mt-3" onclick="rejouer()">Rejouer</button>
+            <div id="resultats" class="mt-4"></div>
+            <div id="remarque"></div>
+        </div>
+        <div class="container mt-5 text-center" id="grille" style="background-color: green;">
+            <center>
+                <div class="cards-container justify-content-center text-center mt-5" id="cards-container"></div>
+            </center>
+
+        </div>
         <hr>
-        <div class="cards-container-perso" id="cards-container-perso"></div>
-        <button id="bPioche" class="mt-3" onclick="piocherCarte()">Piocher</button>
-        <button id="bValider" class="mt-3" onclick="validerGrille()">Valider</button>
-        <div id="resultats" class="mt-4"></div>
-        <div id="vousEtes">tour :</div>
-        <div id="divNumero">0</div>
-        <div id="remarque"></div>
+
+
     </div>
     <!--
         page html Mot Opti
     -->
     <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
     <script>
-        var socket = io();
+        const cardsContainer = document.getElementById("cards-container");
+        const cardsContainerPerso = document.getElementById("cards-container-perso");
+        const resultatsDiv = document.getElementById("resultats")
+        var pioche = []
+        var lettersPerso = []
+        var regime
+        var isDraging = false
+        var carteDrag
+        var tabCartes = []
+        var suppCarte
+        var cases = {}
+        var casesConnus = {}
+        const nbCartesGrilleL = 21
+        const nbCartesGrilleC = 21
+        const ecartPermis = 10
+        var nomJoueur
+        var numJoueur
+        var nbCARTESperso
+        var infoJoueur
+        var socket = io()
+
+
+        function rejouer() {
+            socket.emit("rejouerBS", { 'nomJoueur': nomJoueur })
+        }
+
+        socket.on("rejouerBS", data => {
+            window.location.href = "/bananaS/" + numJoueur
+        })
+
+        function goAccueil() {
+            socket.emit("ciaoJoueurBS", { 'nomJoueur': nomJoueur })
+        }
+
+        socket.on("changementNumBS", data => {
+            if (numJoueur == data.numJoueur) {
+                numJoueur -= 1
+            }
+            console.log("TON NUMERO DE JOUEUR EST DESORMAIS : ", numJoueur)
+        })
+
+        socket.on("ciaoJoueurBS", data => {
+            window.location.href = "/"
+        })
 
         function genealea(tab) {
             return tab[Math.floor(Math.random() * tab.length)];
         }
+
 
         function tirernlettre(n, tab) {
             const result = [];
@@ -209,24 +276,15 @@
                 let finito = false
                 let dejaVu = []
                 let pile = []
-                console.log("TUILES : ", this.tuiles)
-                console.log("TUILES CLES : ", Object.keys(this.tuiles))
                 if (Object.keys(this.tuiles).length > 0) {
-                    console.log("LES TUILES : ", this.tuiles)
                     let tuileR = this.tuiles[Object.keys(this.tuiles)[0]]
-                    console.log("TUILER : ", tuileR)
-                    console.log("LES VOISINS DE TUILER : ", tuileR.voisins)
                     dejaVu.push(tuileR.id.toString())
                     //pile.push(tuileR)
-                    let i = 0
-                    while (!finito && i < 10) {
-                        console.log("DEBUT BOUCLE")
-                        console.log("TUILE DE CETTE ITERATION : ", tuileR)
+                    while (!finito) {
+                        console.log("Sommet de la pile : ", tuileR)
                         for (let voisin of tuileR.voisins) {
-                            console.log("Object.keys(this.tuiles)", Object.keys(this.tuiles)); console.log("voisin", voisin)
-                            console.log("VOISIN PAS TRAITE : ", voisin); console.log("pas dans deja vu : %d", !dejaVu.includes(voisin)); console.log("connu : %d", Object.keys(this.tuiles).includes(voisin))
+                            console.log("VOISIN : " + voisin + !dejaVu.includes(voisin.toString()) ? "pas" : "" + " dans deja vu : " + Object.keys(this.tuiles).includes(voisin.toString()) ? "" : "pas" + "connu.")
                             if (!dejaVu.includes(voisin.toString()) && Object.keys(this.tuiles).includes(voisin.toString())) { // que le voisin ne soit pas dans déjà vu et qu'il soit inclus dans tuiles
-                                console.log("VOISIN TRAITE : ", voisin); console.log("ETAT DE DEJA VU PA : ", dejaVu)
                                 pile.push(voisin)
                                 dejaVu.push(voisin.toString())
                                 console.log("ETAT PILE : ", pile)
@@ -239,21 +297,14 @@
                         else {
                             finito = true
                         }
-                        i++
                     }
-                    console.log("FIN BOUCLE")
-                    if (i == 10)
-                        console.log("BIZARRE")
                 }
-                console.log("THIS TUILES : ", this.tuiles)
                 let tuilesPROP = Object.keys(this.tuiles).sort()
                 dejaVu.sort()
                 console.log("TUILES DV : ", tuilesPROP)
                 console.log("DEJA VU : ", dejaVu)
                 //console.log("STRING TUILESPROPS : ",JSON.stringify(tuilesPROP)) ; console.log("STRING DEJAVU",JSON.stringify(tuilesPROP))
                 return JSON.stringify(tuilesPROP) == JSON.stringify(dejaVu)
-                console.log("TUILES DV : ", tuilesPROP)
-                console.log("TUILES : ", this.tuiles)
             }
         }
 
@@ -261,23 +312,11 @@
 
 
 
-        const cardsContainer = document.getElementById("cards-container");
-        const cardsContainerPerso = document.getElementById("cards-container-perso");
-        const resultatsDiv = document.getElementById("resultats")
-        var pioche = []
-        var lettersPerso = []
-        var regime
-        var isDraging = false
-        var carteDrag
-        var tabCartes = []
-        var suppCarte
-        var numJoueur
-        var cases = {}
-        var casesConnus = {}
+
         // Récupère les lettres depuis le serveur
 
-        function piocherCarte() {
-            socket.emit("piocheBS", 1)
+        function piocherTuile() {
+            socket.emit("piocheBS", { 'nbTuiles': 1, 'nomJoueur': nomJoueur })
         }
 
 
@@ -313,47 +352,80 @@
             resultatsDiv.innerHTML = "pas fou, doit être connexe !!!"
         }
 
-        function testDesMotsJ(n) { //pour m'instant qu'à l'horizontale
+        function testDesMotsJ() { //pour m'instant qu'à l'horizontale
             //on va recup chaque mot
             let tabMotsH = []
-            for (let i = 0; i < n; i++) {
+            for (let i = 0; i < nbCartesGrilleL; i++) {
                 let mot = ""
-                for (let j = 0; j < n; j++) {
+                for (let j = 0; j < nbCartesGrilleC; j++) {
                     if (j > 0)
-                        mot += tabCartes[i * n + j].textContent != " " || tabCartes[i * n + j - 1].textContent != " " ? tabCartes[i * n + j].textContent : ""
+                        mot += tabCartes[i * nbCartesGrilleC + j].textContent != " " || tabCartes[i * nbCartesGrilleC + j - 1].textContent != " " ? tabCartes[i * nbCartesGrilleC + j].textContent : ""
                     else
-                        mot += tabCartes[i * n + j].textContent != " " ? tabCartes[i * n + j].textContent : ""
+                        mot += tabCartes[i * nbCartesGrilleC + j].textContent != " " ? tabCartes[i * nbCartesGrilleC + j].textContent : ""
                 }
                 console.log("LE MOT DE LA LIGNE %d EST : %s.\n", i + 1, mot)
                 //nettoyer les espaces de fin du mot
                 console.log("RESTANT DU MOT : ", mot.substr(mot.indexOf(" ")))
                 if (mot.substr(mot.indexOf(" ")).length == 1) {
+                    console.log("ESPACE A LA FIN")
                     mot = mot.substr(0, mot.indexOf(" "))
+                    tabMotsH.push(mot)
                 }
-                tabMotsH.push(mot)
+                else {
+                    if (mot.substr(mot.indexOf(" ")).length > 1) {
+                        console.log("mot avec des espaces")
+                        let tabS = mot.split(" ")
+                        for (let mot of tabS) {
+                            console.log("MOT : ", mot)
+                            tabMotsH.push(mot)
+                        }
+                    }
+                    else {
+                        console.log("MOT NORMALE")
+                        tabMotsH.push(mot)
+                    }
+                }
+
             }
 
             //analyse verticale
             let tabMotsV = []
-            for (let i = 0; i < n; i++) {
+            for (let i = 0; i < nbCartesGrilleL; i++) {
                 let mot = ""
-                for (let j = 0; j < n; j++) {
+                for (let j = 0; j < nbCartesGrilleC; j++) {
                     if (j > 0)
-                        mot += tabCartes[j * n + i].textContent != " " || tabCartes[j * n - 1 + i].textContent != " " ? tabCartes[j * n + i].textContent : ""
+                        mot += tabCartes[j * nbCartesGrilleC + i].textContent != " " || tabCartes[(j - 1) * nbCartesGrilleC + i].textContent != " " ? tabCartes[j * nbCartesGrilleC + i].textContent : ""
                     else
-                        mot += tabCartes[j * n + i].textContent != " " ? tabCartes[j * n + i].textContent : ""
+                        mot += tabCartes[j * nbCartesGrilleC + i].textContent != " " ? tabCartes[j * nbCartesGrilleC + i].textContent : ""
                 }
                 console.log("LE MOT DE LA COLONNE %d EST : %s.\n", i + 1, mot)
-                tabMotsV.push(mot)
+                console.log("RESTANT DU MOT : " + mot.substr(mot.indexOf(" ") + "de taille %d", mot.substr(mot.indexOf(" ").length)))
+                if (mot.substr(mot.indexOf(" ")).length == 1) {
+                    mot = mot.substr(0, mot.indexOf(" "))
+                    console.log("LE MOT EST MAINTENANT : ", mot)
+                    tabMotsV.push(mot)
+                }
+                else {
+                    if (mot.substr(mot.indexOf(" ")).length > 1) {
+                        console.log("mot avec des espaces")
+                        let tabS = mot.split(" ")
+                        for (let mot of tabS) {
+                            console.log("MOT : ", mot)
+                            tabMotsV.push(mot)
+                        }
+                    }
+                    else {
+                        tabMotsV.push(mot)
+                    }
+                }
             }
 
-            function validerGrille() {
-                testDesMotsJ(10)
-            }
+
 
             //verification de la connexité
             console.log("CASES CONNUS : ", casesConnus)
             grilleTest = new Grille(casesConnus, cases)
+            console.log("TABMOTS H ", tabMotsH); console.log("TABMOTSV : ", tabMotsV)
             if (grilleTest.verifCasesConnexes()) {
                 socket.emit("validerMotBSJuste", { 'H': tabMotsH, 'V': tabMotsV })
             }
@@ -366,9 +438,16 @@
             //socket.emit("validerMotBS", { 'H': tabMotsH, 'V': tabMotsV })
         }
 
+        function validerGrille() {
+            console.log("JE VALIDE LA GRILLE")
+            testDesMotsJ()
+        }
+
         socket.on("BSMotValider", boolRep => {
-            if (boolRep)
+            if (boolRep) {
+                clearAll()
                 resultatsDiv.innerHTML = "VOUS AVEZ GAGNÉ !!!"
+            }
             else
                 resultatsDiv.innerHTML = "pas fou, A REFAIRE !!!"
         })
@@ -405,7 +484,6 @@
                         //console.log("JE SUIS AVEC : ", carte)
                         let cardRect = card.getBoundingClientRect()
                         let carteRect = carte.getBoundingClientRect();
-                        let ecartPermis = 10
                         /*console.log(
                             "POUR LES POS : (%d, %d, %d, %d) - (%d, %d, %d, %d) = (%d,%d,%d,%d)",
                             cardRect.left, cardRect.top, cardRect.right, cardRect.bottom, 
@@ -452,7 +530,7 @@
 
         function caseExiste(id) { //vérifie si un sommet existe par le fait que les cases du damier sont identifiés de 0 à 99
             //console.log("JE SUIS LE SOUCIS")
-            return id >= 0 && id <= 99
+            return id >= 0 && id <= nbCartesGrilleC * nbCartesGrilleL - 1
 
         }
 
@@ -460,7 +538,7 @@
         function creeVoisinsCases(nbLignes, nbColonnes) { //pour chaque sommet de casesHex, initialie ses voisins sur le damier
             for (let ligne = 0; ligne < nbLignes; ligne++) {
                 for (let colonne = 0; colonne < nbColonnes; colonne++) {
-                    console.log(ligne * nbLignes + colonne)
+                    //console.log(ligne * nbLignes + colonne)
                     idC = ligne * nbLignes + colonne //l'id de la case
                     //on vérifie les cas particuliers : si le sommet est sur un bords droit, gauche, haut ou bas
                     //on met -1 à la valeur d'un sommet si c'est un voisin dont la valeur existe mais qui est impossible comme un voisin en bas à droite pour une case d'un bord droit
@@ -496,37 +574,43 @@
             }
         }
 
-        function affichageCartes(divCadre, divCadreR, n) {
-            divCadre.innerHTML = " "
-            for (let i = 0; i < n; i++) {
-                let divLigne = document.createElement("div")
-                divCadre.appendChild(divLigne)
-                for (let j = 0; j < n; j++) {
-                    let card = document.createElement("div")
-                    card.className = "letter-card"
-                    card.textContent = " "
-                    card.id = i * n + j
-                    divLigne.appendChild(card)
+        function clicTuile(e) {
+            if (this.textContent != " ") {
+                console.log("CASESCONNUS : ", casesConnus)
+                delete casesConnus[this.id] //supp dans les cases connus la cases qu'on vient de supp
+                console.log("CASESCONNUS : ", casesConnus)
+                let reCarte = document.createElement("div")
+                reCarte.className = "letter-card"
+                reCarte.textContent = this.textContent
+                cardsContainerPerso.appendChild(reCarte)
+                dragCartes(reCarte, cardsContainerPerso)
+                this.textContent = " "
+            }
+        }
 
-                    card.addEventListener("mousedown", (e) => {
-                        if (card.textContent) {
-                            delete casesConnus[cases[card.id]] //supp dans les cases connus la cases qu'on vient de supp
-                            let reCarte = document.createElement("div")
-                            reCarte.className = "letter-card"
-                            reCarte.textContent = card.textContent
-                            divCadreR.appendChild(reCarte)
-                            dragCartes(reCarte, divCadre)
-                            card.textContent = " "
-                        }
-                    })
+        function affichageCartes(divCadre, divCadreR, L, C) {
+            divCadre.innerHTML = " "
+            divCadre.className += " container"
+            for (let i = 0; i < L; i++) {
+                let divLigne = document.createElement("div")
+                divLigne.className += " row"
+                divCadre.appendChild(divLigne)
+                for (let j = 0; j < C; j++) {
+                    let card = document.createElement("div")
+                    card.className = "letter-card col-" + C
+                    card.textContent = " "
+                    card.id = i * C + j
+                    divLigne.appendChild(card)
+                    card.addEventListener("mousedown", clicTuile)
 
                     tabCartes.push(card)
                 }
             }
+            //console.log("TABCARDS : ", tabCartes)
         }
 
 
-
+        //ASUPP
         function affichageCartesPerso(divCadre, lettersPerso) {
             divCadre.innerHTML = ""
             lettersPerso.forEach((letter) => {
@@ -541,26 +625,28 @@
 
         }
 
+
+
         async function f() {
-
-
-            const response = await fetch("/lettresBS");
-            console.log("RESPONSE : ", response)
-            if (!response.ok) throw new Error("Erreur lors de la récupération des lettres");
-            const data = await response.json();
-            regime = data.letters.map(letter => letter.toUpperCase()); // majuscules
-            socket.emit("piocheBS", 3)
-            creeCases(10, 10)
-            creeVoisinsCases(10, 10)
-            console.log("CASES : ", cases)
-            affichageCartes(cardsContainer, cardsContainerPerso, 10)
-            //affichageCartesPerso(cardsContainerPerso, lettersPerso)
-
+            socket.emit("main&regimeBS", infoJoueur)
         }
 
+        socket.on("main&regimeBS", data => {
+            console.log("MAIN & REGIME : ", data)
+            regime = data.regime.map(letter => letter.toUpperCase())
+            console.log("JE DEMANDE UNE PIOCHE")
+            socket.emit("piocheBS", { 'nbTuiles': nbCARTESperso, 'nomJoueur': nomJoueur })
+            creeCases(nbCartesGrilleL, nbCartesGrilleC)
+            creeVoisinsCases(nbCartesGrilleL, nbCartesGrilleC)
+            //console.log("CASES : ", cases)
+            affichageCartes(cardsContainer, cardsContainerPerso, nbCartesGrilleL, nbCartesGrilleC)
+            //affichageCartesPerso(cardsContainerPerso, lettersPerso)
+        })
+
         socket.on("piocheBS", data => {
-            console.log("JE SUIS LA")
-            for (let lettre of data) {
+            console.log("la pioche a été validée")
+            console.log("Il reste " + data.nbTuilesRestantes + " tuiles dans le régime.")
+            for (let lettre of data.pioche) {
                 let card = document.createElement("div")
                 card.textContent = lettre
                 card.className = "letter-card"
@@ -569,8 +655,42 @@
             }
         })
 
+        socket.on("piocheEchoueeBS", data => {
+            alert(data.message)
+        })
 
-        f()
+        function grilleStatique() {
+            for (let carte of tabCartes) {
+                carte.removeEventListener("mousedown", clicTuile)
+            }
+        }
+
+        function clearAll() {
+            document.getElementById("dBouttons").innerHTML = ""
+            document.getElementById("nosCartes").innerHTML = ""
+            grilleStatique()
+
+        }
+        function debut() {
+            let urlActuelle = window.location.href.split('/')
+            let numJoueurURL = urlActuelle[urlActuelle.length - 1]
+            socket.emit("quiJeSuisBS", { 'numJoueur': parseInt(numJoueurURL) })
+        }
+        socket.on("tuEsBS", data => {
+            console.log("TU ES : ", data)
+            //on configure les variables globales
+            numJoueur = data.numJoueur
+            nomJoueur = data.nomJoueur
+            nbCARTESperso = data.nbTuiles
+            infoJoueur = { 'numJoueur': numJoueur, 'nomJoueur': nomJoueur, 'nbCARTESperso': nbCARTESperso }
+            f()
+        })
+        socket.on("jeNeSaisPasBS", data => {
+            alert(data.message)
+        })
+
+
+        debut()
 
     </script>
 </body>
