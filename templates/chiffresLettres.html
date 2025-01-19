@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Des chiffres et des lettres</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+      }
+      h1 {
+        color: #356047; /* Vert foncé */
+        font-weight: bold; /* Gras */
+        margin-bottom: 30px; /* Espace avec les cartes */
+      }
+      h2 {
+          color : #121312;
+          font-weight : bold;
+          margin-bottom : 30px;
+      }
+      .letter-card {
+        display: inline-block;
+        padding: 10px 15px;
+        background-color: #fdf5d4; /* Jaunâtre */
+        color: #356047; /* Vert foncé */
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        border-radius: 5px; /* Coins légèrement arrondis */
+        width: 60px;
+        height: 80px;
+        line-height: 60px;
+        cursor: grab;
+        user-select: none;
+        position: relative;
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre légère */
+      }
+      .cards-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap; /* Permet de passer à la ligne sur petit écran */
+        gap: 15px; /* Espacement entre les cartes */
+        margin: 20px 0;
+      }
+      .target-area {
+        border: 2px dashed #aaa;
+        border-radius: 10px;
+        background-color: #f1f1f1;
+        min-height: 100px;
+        padding: 20px;
+        margin: 50px auto;
+        text-align: center;
+        font-size: 18px;
+        color: #555;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap; /* Permet de passer à la ligne si nécessaire */
+        position: relative;
+      }
+      .target-area.empty::before {
+        content: "Formez votre mot !";
+        position: absolute;
+        color: #aaa;
+        font-size: 18px;
+      }
+      .target-area .letter-card {
+        position: static; /* Fixe les cartes une fois déposées */
+        margin: 5px;
+      }
+      #envoi {
+        background-color: #356047; /* Vert foncé */
+        color: #fdf5d4; /* Jaunâtre */
+        border: none;
+        border-radius: 5px; /* Coins arrondis */
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre */
+        font-weight: bold;
+        padding: 10px 20px;
+        cursor: pointer;
+      }
+      #envoi:hover {
+        background-color: #2d4e3b; /* Un peu plus foncé au survol */
+      }
+  
+      #rejouer {
+        background-color: #356047; /* Vert foncé */
+        color: #fdf5d4; /* Jaunâtre */
+        border: none;
+        border-radius: 5px; /* Coins arrondis */
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre */
+        font-weight: bold;
+        padding: 10px 20px;
+        cursor: pointer;
+      }
+      #rejouer:hover {
+        background-color: #2d4e3b; /* Un peu plus foncé au survol */
+      }
+    
+      </style>
+    </head>
+    <body class="d-flex justify-content-center align-items-center min-vh-100">
+
+      <div class="timer" id="countdown">C'est parti !</div>
+    
+      <div class="container mt-5 text-center" id="whole-container">
+        <h1>Des Chiffres et des Lettres</h1>
+        <div class="cards-container" id="cards-container"></div>
+        <div class="target-area empty" id="targetArea"></div>
+        <button id="envoi" class="mt-3">Envoyer</button>
+        <div id="resultats" class="mt-4"></div>
+        <div id="scores"></div>
+        <div id="jeu"></div>
+        <div id="message"></div>
+        <button id="mancheSuiv" style="display: none;" onclick="demarrerMancheSuivante()" class="mt-3">Manche suivante</button> 
+       </div> 
+</body>
+<script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+
+<script>
+  var socket = io()
+
+  window.addEventListener('load', () => {
+    if (window.location.pathname === '/chiffresLettres') {
+        console.log("Début de la partie sur /chiffresLettres");
+        socket.emit('demarrerPartieCL');
+    }
+});
+
+  //gerer le jeu en fonction du round actuel
+  socket.on('nouveauRound', (data) => {
+    console.log("test nouveauRound :", data) //debug
+    messageDiv = document.getElementById('message')
+    messageDiv.innerHTML = `Round ${data.numero} : ${data.type === 'mot_long' ? 'Mot le Plus Long' : 'Compte Est Bon'} va commencer !`
+    setTimeout(() => {
+        if (data.type === "mot_long") {
+          console.log("on lance le mot le plus long")
+            socket.emit('demarrerMotLePlusLong')
+        } else if (data.type === "compte_bon") {
+          console.log("on lance le compte est bons")
+          socket.emit('demarrerCompteEstBon')
+        }
+    }, 3000) // Délai de 3 secondes avant de démarrer le round
+})
+
+
+
+socket.on('rediriger', (data) => {
+    console.log("Redirection vers", data.url)
+    window.location.href = data.url  // Redirection vers l'URL reçue
+});
+
+
+
+
+//reçoit les scores
+socket.on('majScores', (scores) => {
+    console.log("Scores mis à jour :", scores)
+    afficherScores(scores)
+});
+
+function afficherScores(scores) {
+    const scoreDiv = document.getElementById('scores')
+    scoreDiv.innerHTML = `
+        Joueur 1 : ${scores.joueur1} points<br>
+        Joueur 2 : ${scores.joueur2} points
+    `
+}
+
+socket.on('resultatsFinaux', (classement) => {
+    const resultatsDiv = document.getElementById('resultats');
+    resultatsDiv.innerHTML = "<h2>Résultats finaux :</h2>";
+    classement.forEach((joueur, index) => {
+        resultatsDiv.innerHTML += `<p>${index + 1}. ${joueur[0]} : ${joueur[1]} points</p>`
+    })
+})
+
+
+function demarrerMancheSuivante(){
+  console.log("bouton manche suivante cliqué")
+  socket.emit('mancheSuivante')
+}
+    
+socket.on('mancheSuivanteAffichage', (data) => {
+    const mancheSuivanteBtn = document.getElementById('mancheSuiv');
+    if (data.show) {
+        mancheSuivanteBtn.style.display = 'block'; // Afficher le bouton
+    } else {
+        mancheSuivanteBtn.style.display = 'none'; // Masquer le bouton
+    }
+});
+
+
+</script>
+</html>

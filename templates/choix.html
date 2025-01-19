@@ -12,6 +12,8 @@
         let cpt = 0
         let TabLettres = []
 
+        const nomJoueur = window.location.pathname.split('/')[2];
+
         async function choisir(type) {
             const response = await fetch('/tirage', {
                 method: 'POST',
@@ -72,7 +74,7 @@
 
 
         socket.on('redirigerVersJeuNorm', (data) => {
-            window.location.href = data.url // Redirige vers jeu.html
+            window.location.href = '/jeu/' + nomJoueur // Redirige vers jeu.html
         })
 
 
