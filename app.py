@@ -38,6 +38,16 @@ def jeu(variable):
 def jeu2(variable):
     return render_template('jeu2.html')
 
+
+@app.route('/choixMLPL/<variable>')
+def choix(variable):
+    return render_template('choix.html')
+
+#variante mot le plus long Scrabble
+@app.route('/jeuScrab')
+def jeuScrab():
+    return render_template('mlplScrabble.html')
+
 # Partie pour gérer le jeu
 with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
@@ -97,8 +107,10 @@ lettres_motOpti = enleverNLettres(lettresPourOptiMot,5)
 
 
 
-# Ici nous obtenons une liste de 8 lettres aléatoires
-lettres_globales = tirernlettre(8)
+# lettres qui va etre utilisé plus tard pour des c et des l 
+#lettres_globales = tirernlettre(8)
+
+
 
 # Route pour servir les fichiers statiques depuis le dossier templates
 @app.route('/templates/<filename>')
@@ -110,7 +122,8 @@ def moptiMot():
     return jsonify({"letters" : lettres_motOpti, "reste" : lettresPourOptiMot})
 
 
-mots_joueurs = []
+mots_joueursMLPL = []
+mots_joueursScrabble = []
 
 def motoptinormal():
     res = ""
@@ -179,27 +192,34 @@ def submitword(data):
             return
         
         print(f"Mot reçu : {mot}")
-        mots_joueurs.append({"mot": mot, "joueur": nom_joueur})
-        print(f"Liste des mots : {mots_joueurs}")
+        mots_joueursMLPL.append({"mot": mot, "joueur": nom_joueur})
+        print(f"Liste des mots : {mots_joueursMLPL}")
         
-        # Ne pas émettre 'wordSubmitted' tant que la longueur de mots_joueurs n'est pas égale à 2
-        if len(mots_joueurs) == 2:
+        # Ne pas émettre 'wordSubmitted' tant que la longueur de mots_joueursMLPL n'est pas égale à 2
+        if len(mots_joueursMLPL) == 2:
             # Si 2 joueurs ont soumis un mot, émettre l'événement 'wordSubmitted' avec la liste des mots
-            emit('wordSubmitted', {'mots_joueurs': mots_joueurs}, broadcast=True)
+            emit('wordSubmitted', {'mots_joueursMLPL': mots_joueursMLPL}, broadcast=True)
 
             # Déterminer le gagnant et envoyer le message de victoire
-            message_vainqueur = determiner_gagnant(mots_joueurs, motoptinormal())
+            message_vainqueur = determiner_gagnant(mots_joueursMLPL, motoptinormal())
             emit('message_vainqueur', {'message': message_vainqueur}, broadcast=True)
         else:
-            print(f"Nombre de mots soumis : {len(mots_joueurs)}, en attente du deuxième joueur.")
+            print(f"Nombre de mots soumis : {len(mots_joueursMLPL)}, en attente du deuxième joueur.")
 
 
 
-@app.route('/getWords', methods=['GET'])
-def get_words():
-    return jsonify({"mots_joueurs": mots_joueurs}), 200
+@app.route('/getWordsMLPL', methods=['GET'])
+def get_wordsMLPL():
+    return jsonify({"mots_joueursMLPL": mots_joueursMLPL}), 200
 
+@app.route('/getWordsScrabble', methods=['GET'])
+def get_wordsScrabble():
+    print("test des mots joueurs scrabbles : ", mots_joueursScrabble)
+    return jsonify({"mots_joueursScrabble": mots_joueursScrabble}), 200
 
+@app.route('/joueursResultats', methods =['GET'])
+def get_joueursResultats():
+    return jsonify(joueurs_resultats)
 
 def type_fr(pos_tag):
     pos_mapping = {
@@ -299,10 +319,227 @@ def lettredansmot(lettres_globales, m):
                     i += 1
     return True
 
+#lettres qui vont etre utilisé pour mot le plus long
+lettres_globales = []
 
 @socketio.on('lettresMLPL')
 def lettresMLPL():
     emit('letters', {"letters": lettres_globales})
+
+#réception lettres pour choix.html
+@socketio.on('lettresJeu')
+def handle_lettres_jeu(data):
+    global lettres_globales
+    print(f"Lettres reçues pour le jeu: {data['lettres']}")
+    lettres_globales = data['lettres'] # mettre à jour les lettres
+
+# Partie pour gérer la page de connexion
+@socketio.on('connect')
+def handle_connect():
+    global lettres_globales
+    # on envoie la liste actuelle des joueurs au client pr gérer les resultats
+    socketio.emit('nomsDesJoueurs', noms_joueurs)
+    emit('majJoueurs', [{'nom': nom, 'numJoueur': i + 1} for i, nom in enumerate(noms_joueurs)])
+    if lettres_globales :
+        print(f"Envoi des lettres au client: {lettres_globales}") #debug ÇA MARCHE
+        emit('lettresPourJeu', lettres_globales) #envoie les lettres pr les afficher
+    else :
+        print("lettres_globales est vide !") #debug
+        emit('letters', {"letters": []})
+
+
+#pour scrabble ca
+dico_lettres = {
+    'A': 1, 'E': 1, 'I': 1, 'L': 1, 'N': 1, 'R': 1,
+    'O': 1, 'S': 1, 'T': 1, 'U': 1, 'D': 2, 'G': 2, 'M': 2,
+    'B': 3, 'C': 3, 'P': 3, 'F': 4, 'H': 4, 'V': 4, 'J': 8,
+    'Q': 8, 'K': 10, 'W': 10, 'X': 10, 'Y': 10, 'Z': 10
+}
+
+joueurs_resultats = []
+
+Scores_totales= {nom: 0 for nom in noms_joueurs}
+print(f"Scores initiaux : {Scores_totales}")
+
+def mettre_a_jour_score(nom_joueur, score):
+    if nom_joueur in Scores_totales:
+        Scores_totales[nom_joueur] += score
+    else:
+        Scores_totales[nom_joueur] = score  # Sécurité (ne devrait pas arriver normalement)
+
+@socketio.on('signalJeVeuxLesScores')
+def envoiDesScores():
+    emit('JeTenvoieLesScores', Scores_totales)
+
+#submitword pour scrabble 
+@app.route('/submitWord', methods=['POST'])
+def submit_word():
+    """
+    Endpoint pour soumettre un mot et mettre à jour les scores.
+    """
+    mot = request.json.get('word')
+    nom_joueur = request.json.get('nom_joueur')
+    print("nom du joueur :", nom_joueur, "mot soumis :", mot)  # debug
+    
+    # Vérification de l'existence du mot dans le dictionnaire
+    with open('listemotfr.txt', 'r', encoding='utf-8') as file:
+        mots = file.read().splitlines()
+        if mot not in mots:
+            print(f"Mot '{mot}' non trouvé dans le dictionnaire.")
+            mot = ""
+            joueurs_resultats.append({'nom': nom_joueur, 'mot': mot, 'score': 0})
+            mots_joueursScrabble.append(mot)
+            socketio.emit('wordSubmitted', {'mots_joueursScrabble': mots_joueursScrabble})
+            return jsonify({"error": f"Attention, {mot} n'est pas dans le dictionnaire."}), 400
+        else:
+            print(f"Mot reçu : {mot}")
+            # Calcul du score
+            total = sum(dico_lettres.get(lettre.upper(), 0) for lettre in mot)
+            
+            # Ajouter les résultats du joueur
+            joueurs_resultats.append({'nom': nom_joueur, 'mot': mot, 'score': total})
+            joueurs_resultats.sort(key=lambda x: x['score'], reverse=True)
+            mots_joueursScrabble.append(mot)
+            
+            # Mettre à jour le score total
+            mettre_a_jour_score(nom_joueur, total)
+            print(f"Scores totaux mis à jour : {Scores_totales}")
+            
+            # Émettre les résultats
+            socketio.emit('wordSubmitted', {'mots_joueursScrabble': mots_joueursScrabble})
+            return jsonify({"message": "Mot reçu avec succès"}), 200
+        
+@app.route('/ptsdansmots', methods=['GET'])
+def ptsdansmots(mot):
+    pts = 0
+    for v in mot.upper():
+        if v in ["A", "E", "I", "L", "N","R", "0", "S", "T", "U"]:
+            pts+=1
+        else :
+            if v in ["D", "G", "M"]:
+                pts+=2
+            else :
+                if v in ["B", "C", "P"]:
+                    pts+=3
+                else :
+                    if v in ["F", "H", "V"] :
+                        pts+=4
+                    else :
+                        if v in ["J", "Q"] :
+                            pts+=8
+                        else :
+                            if v in ["K", "W", "X", "Y", "Z"]:
+                                pts+=10
+    return {"ptsdansmot": pts}
+
+@app.route('/motOptiPts', methods=['GET'])
+def motOptiPts():
+    pts=0
+    res=""
+    l = lettres_globales
+    print(f"lettres_globales : {l}") #debug
+
+    for mot in limots :
+        if len(mot)<=len(l):
+            copiel=list(l)
+            if lettredansmot(copiel,mot):
+                mot_pts = ptsdansmots(mot) # Appel de ptsdansmots avec POST
+                if mot_pts["ptsdansmot"] > pts:
+                    res = mot.upper()
+                    pts = mot_pts["ptsdansmot"]
+    print(f"Mot optimal : {res}, Points : {pts}") # Debug
+    return jsonify({"motOpti": res, "motOptiPts": pts})
+
+@app.route('/motOptiPtsIndice', methods=['GET'])
+def motOptiPtsIndice():
+    pts=0
+    res=""
+    l = lettres_globales
+    print(f"lettres_globales : {l}") #debug
+
+    for mot in limots :
+        if len(mot)<=len(l):
+            copiel=list(l)
+            if lettredansmot(copiel,mot):
+                mot_pts = ptsdansmots(mot) # Appel de ptsdansmots avec POST
+                if mot_pts["ptsdansmot"] > pts:
+                    res = mot.upper()
+                    pts = mot_pts["ptsdansmot"]
+    if res:
+        doc = nlp(res)
+        # Récupère le type grammatical du premier token (par exemple, 'VERB', 'NOUN', etc.)
+        type_mot = type_fr(doc[0].pos_)
+    else:
+        type_mot = "Inconnu"
+
+    defi=obtenir_definition_wikwik(res)
+    return jsonify({"motOpti": res, "typeMot": type_mot, "def": defi})
+
+
+lettres_choisies = []
+
+#option partie normale sélectionnée
+@socketio.on('demarrerPartieNormale')
+def handle_demarrer_partie_norm():
+    if len(lettres_choisies) == 8 :
+        # Émettre un événement pour rediriger tous les joueurs vers jeu.html
+        emit('redirigerVersJeuNorm', broadcast=True)
+    else:
+        emit('messageErreur', {'message': "Veuillez tirer plus de lettres avant de démarrer la partie."})
+
+#option partie scrabble sélectionnée
+@socketio.on('demarrerPartieScrabble')
+def handle_demarrer_partie_scrab():
+    if len(lettres_choisies) == 8 :
+        # Émettre un événement pour rediriger tous les joueurs vers partie scrabble
+        emit('redirigerVersJeuScrab', {'url': '/jeuScrab'}, broadcast=True)
+    else:
+        emit('messageErreur', {'message': "Veuillez tirer plus de lettres avant de démarrer la partie."})
+
+#tire une consonne aleatoire dans lettres
+def genealeaconsonne():
+    a = lettres[random.randint(0, len(lettres)-1)] 
+    while not (a in ["B", "C", "D", "F", "G", "H", "J", "K", "L", "M", "N", "P", "Q", "R", "S", "T", "V", "W", "X", "Z"]):
+        a= lettres[random.randint(0, len(lettres))] 
+    return a 
+    #compléxité en O(1)
+
+#tire une voyelle aleatoire dans lettres
+def genealeavoyelle():
+ a = lettres[random.randint(0, len(lettres))] 
+ while not (a in ["A", "E", "I", "O", "U","Y"]):
+    a = lettres[random.randint(0, len(lettres))] 
+ return a 
+#compléxité en O(1)
+
+@app.route('/tirage', methods=['POST'])
+def tirage():
+    choix = request.json.get('choix') # "voyelle" ou "consonne"
+    if choix == "voyelle":
+        lettre = genealeavoyelle()
+    else:
+        lettre = genealeaconsonne()
+    lettres_choisies.append(lettre) # Ajouter la lettre choisie
+    return jsonify({"lettre": lettre})
+
+cpt = 0 
+
+#compteur incrémenté s'affiche pr tous
+@socketio.on('CompteurVisible')
+def handle_CompteurVis(cpt):
+    emit('CompteurVisible', cpt, broadcast=True)
+
+#popup de la lettre s'afiche pr tous
+@socketio.on('lettreTiree')
+def handle_lettreTiree(lettre):
+    global cpt
+    cpt += 1 # le compteur est incrémenté à chaque lettre tirée
+    emit('CompteurVisible', cpt, broadcast=True) # Envoyer le compteur à tous les clients
+    emit('nvLettre', lettre, broadcast=True) # Afficher la lettre tirée à tous
+
+@socketio.on("PARTIETERMINEESCRABBLE")
+def partieTERMINEESCRABBLE():
+    socketio.emit("terminus")
 
 @socketio.on('entree')
 def handle_entree(nom_joueur):
@@ -338,7 +575,7 @@ def handle_entree(nom_joueur):
 
 @socketio.on("PARTIETERMINEE")
 def partieTERMINEE():
-    message_vainqueur = determiner_gagnant(mots_joueurs, motoptinormal() )
+    message_vainqueur = determiner_gagnant(mots_joueursMLPL, motoptinormal() )
 
     # Émettre le message à tous les clients
     emit('message_vainqueur', {'message': message_vainqueur}, broadcast=True)
@@ -347,18 +584,22 @@ def partieTERMINEE():
 def rejouerMLPL():
     global lettres_globales
     lettres_globales=tirernlettre(8)
-    global mots_joueurs
-    mots_joueurs = []
-    print('Liste des Mots apres avoir rejouer : ',mots_joueurs)
+    global mots_joueursMLPL
+    mots_joueursMLPL = []
+    print('Liste des Mots apres avoir rejouer : ',mots_joueursMLPL)
     emit('letters', {"letters": lettres_globales}, broadcast=True)
     emit('relancerMLPL', broadcast=True)
 
 @socketio.on('redirigerTousVersAccueilMLPL')
 def redirection():
+    global cpt
+    cpt = 0
+    global lettres_choisies
+    lettres_choisies = []
     global lettres_globales
-    lettres_globales=tirernlettre(8)
-    global mots_joueurs
-    mots_joueurs = []
+    lettres_globales= []
+    global mots_joueursMLPL
+    mots_joueursMLPL = []
     emit('redirigerVersAccueilMLPL', broadcast=True)  
 
 @socketio.on('viderLJMLPL')
@@ -367,7 +608,39 @@ def viderLJ():
     noms_joueurs = []
     print("JE VIDE LA LISTE DES JOUEURS", noms_joueurs)
     
+@socketio.on('rejouerScrabble')
+def rejouerScrabble():
+    global joueurs_resultats
+    joueurs_resultats = []
+    global lettres_globales
+    lettres_globales=tirernlettre(8)
+    global mots_joueursScrabble
+    mots_joueursScrabble = []
+    print('Liste des Mots apres avoir rejouer : ',mots_joueursScrabble)
+    emit('lettresPourJeu', lettres_globales, broadcast=True)
+    emit('relancerScrabble', broadcast=True)
 
+@socketio.on('redirigerTousVersAccueilScrabble')
+def redirectionScrabble():
+    global Scores_totales
+    Scores_totales = {}
+    global joueurs_resultats
+    joueurs_resultats = []
+    global cpt
+    cpt = 0
+    global lettres_choisies
+    lettres_choisies = []
+    global lettres_globales
+    lettres_globales= []
+    global mots_joueursScrabble
+    mots_joueursScrabble = []
+    emit('redirigerVersAccueilScrabble', broadcast=True)  
+
+@socketio.on('viderScrabble')
+def viderScrabble():
+    global noms_joueurs
+    noms_joueurs = []
+    print("JE VIDE LA LISTE DES JOUEURS", noms_joueurs)
 
 
 @socketio.on('disconnect')

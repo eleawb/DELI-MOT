@@ -116,8 +116,10 @@
             document.getElementById('entrer').disabled = false;
         });
 
+
+        
         socket.on('partiePrête', data => {
-            window.location.href = '/jeu/'+nomJoueur;  // Redirige vers la page de jeu
+            window.location.href = '/choixMLPL/'+nomJoueur;  // Redirige vers la page de jeu
         });
 
         function updatePlayerList(nomsJoueurs) {

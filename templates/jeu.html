@@ -414,7 +414,7 @@
 
       console.log("Je viens bien dans la fonction checkallblabla")
 
-      const wordsResponse = await fetch('/getWords');
+      const wordsResponse = await fetch('/getWordsMLPL');
       if (!wordsResponse.ok) {
         throw new Error("Erreur lors de la récupération des mots des joueurs");
       }
@@ -430,7 +430,7 @@
 
 
       // Vérifie si le nombre de mots soumis correspond au nombre de joueurs
-      if (wordsData.mots_joueurs.length === nb_joueurs || timeLimitReached) {
+      if (wordsData.mots_joueursMLPL.length === nb_joueurs || timeLimitReached) {
 
         timeLeft = 0
         countdownElement.textContent = "Partie finie !";
@@ -463,7 +463,7 @@
 
         document.getElementById('boite_resultats').style.display = 'block';
 
-        wordsData.mots_joueurs.forEach(entry => {
+        wordsData.mots_joueursMLPL.forEach(entry => {
           const listItem = document.createElement('li');
           listItem.textContent = `Mot de ${entry.joueur}: ${entry.mot}`;
           motsListElement.appendChild(listItem);
