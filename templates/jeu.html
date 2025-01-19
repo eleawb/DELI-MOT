@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,35 +10,48 @@
     body {
       font-family: Arial, sans-serif;
     }
+
     h1 {
-      color: #356047; /* Vert foncé */
-      font-weight: bold; /* Gras */
-      margin-bottom: 30px; /* Espace avec les cartes */
+      color: #356047;
+      /* Vert foncé */
+      font-weight: bold;
+      /* Gras */
+      margin-bottom: 30px;
+      /* Espace avec les cartes */
     }
+
     .letter-card {
       display: inline-block;
       padding: 10px 15px;
-      background-color: #fdf5d4; /* Jaunâtre */
-      color: #356047; /* Vert foncé */
+      background-color: #fdf5d4;
+      /* Jaunâtre */
+      color: #356047;
+      /* Vert foncé */
       font-size: 24px;
       font-weight: bold;
       text-align: center;
-      border-radius: 5px; /* Coins légèrement arrondis */
+      border-radius: 5px;
+      /* Coins légèrement arrondis */
       width: 60px;
       height: 80px;
       line-height: 60px;
       cursor: grab;
       user-select: none;
       position: relative;
-      box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre légère */
+      box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+      /* Ombre légère */
     }
+
     .cards-container {
       display: flex;
       justify-content: center;
-      flex-wrap: wrap; /* Permet de passer à la ligne sur petit écran */
-      gap: 15px; /* Espacement entre les cartes */
+      flex-wrap: wrap;
+      /* Permet de passer à la ligne sur petit écran */
+      gap: 15px;
+      /* Espacement entre les cartes */
       margin: 20px 0;
     }
+
     .target-area {
       border: 2px dashed #aaa;
       border-radius: 10px;
@@ -51,46 +65,43 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      flex-wrap: wrap; /* Permet de passer à la ligne si nécessaire */
+      flex-wrap: wrap;
+      /* Permet de passer à la ligne si nécessaire */
       position: relative;
     }
+
     .target-area.empty::before {
       content: "Formez votre mot !";
       position: absolute;
       color: #aaa;
       font-size: 18px;
     }
+
     .target-area .letter-card {
-      position: static; /* Fixe les cartes une fois déposées */
+      position: static;
+      /* Fixe les cartes une fois déposées */
       margin: 5px;
     }
+
     #envoi {
-      background-color: #356047; /* Vert foncé */
-      color: #fdf5d4; /* Jaunâtre */
+      background-color: #356047;
+      /* Vert foncé */
+      color: #fdf5d4;
+      /* Jaunâtre */
       border: none;
-      border-radius: 5px; /* Coins arrondis */
-      box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre */
+      border-radius: 5px;
+      /* Coins arrondis */
+      box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+      /* Ombre */
       font-weight: bold;
       padding: 10px 20px;
       cursor: pointer;
       margin-right: 10px;
     }
-    #envoi:hover {
-      background-color: #2d4e3b; /* Un peu plus foncé au survol */
-    }
 
-    #rejouer {
-      background-color: #356047; /* Vert foncé */
-      color: #fdf5d4; /* Jaunâtre */
-      border: none;
-      border-radius: 5px; /* Coins arrondis */
-      box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); /* Ombre */
-      font-weight: bold;
-      padding: 10px 20px;
-      cursor: pointer;
-    }
-    #rejouer:hover {
-      background-color: #2d4e3b; /* Un peu plus foncé au survol */
+    #envoi:hover {
+      background-color: #2d4e3b;
+      /* Un peu plus foncé au survol */
     }
 
     .timer {
@@ -105,21 +116,69 @@
       border: 2px solid #ccc;
       border-radius: 8px;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-      z-index: 9999; /* S'assure que le timer reste au-dessus des autres éléments */
-      }
+      z-index: 9999;
+      /* S'assure que le timer reste au-dessus des autres éléments */
+    }
 
-      .button-image {
-        transition: opacity 0.3s ease;  /* Transition pour un effet de fondu */
-      }
+    .button-image {
+      transition: opacity 0.3s ease;
+      /* Transition pour un effet de fondu */
+    }
 
-      /* Effet au survol */
-      .button-image:hover {
-        cursor: pointer;  /* Le curseur devient celui d'un bouton */
-        opacity: 0.5;  /* L'image devient légèrement plus foncée */
-      }
+    /* Effet au survol */
+    .button-image:hover {
+      cursor: pointer;
+      /* Le curseur devient celui d'un bouton */
+      opacity: 0.5;
+      /* L'image devient légèrement plus foncée */
+    }
 
+    #mots-list {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .boite-resultats {
+      background-color: #fdf5d4;
+      /* couleur de fond jaune */
+      color: #356047;
+      font-weight: bold;
+      border-radius: 15px;
+      /* bords arrondis */
+      padding: 20px;
+      /* espacement intérieur */
+      margin: 20px;
+      /* espacement extérieur */
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      /* ombre subtile autour de la case */
+    }
+
+    #resultats,
+    #message-vainqueur,
+    #mots-list {
+      margin-bottom: 15px;
+      /* pour espacer un peu les éléments à l'intérieur */
+    }
+
+    #secondaryButtons button {
+      background-color: #356047;
+      color: #fdf5d4;
+      border: none;
+      border-radius: 5px;
+      box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+      font-weight: bold;
+      font-size: medium;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    #secondaryButtons {
+      gap: 15px;
+    }
   </style>
 </head>
+
 <body class="d-flex justify-content-center align-items-center min-vh-100">
 
   <div class="timer" id="countdown">C'est parti !</div>
@@ -130,55 +189,107 @@
     <div class="cards-container" id="cards-container"></div>
     <div class="target-area empty" id="targetArea"></div>
     <div class="indice" id="indice"></div>
-    <button id="envoi" class="mt-3">Envoyer</button>
+    <button id="envoi" class="mt-3" onclick=envoi()>Envoyer</button>
     <img class="button-image" src="{{ url_for('static', filename='indice.png') }}" width="50" onclick="indiceClick()">
-    <div id="resultats" class="mt-4"></div>
-    <button id="rejouer" class="mt-3" style="display: none;">Rejouer</button>
+    <div id="mot-soumis" class="mt-4" style="font-weight: bold;"></div>
+
+    <div id="boite_resultats" class="boite-resultats">
+      <div id="resultats" class="mt-4"></div>
+      <div id="message-vainqueur">
+        <!-- Le message du vainqueur s'affichera ici -->
+      </div>
+      <div>
+        <ul id="mots-list"></ul>
+      </div>
+    </div>
+
+    <div id="secondaryButtons" style="margin-top: 40px; display: flex; justify-content: center; gap: 10px;">
+      <button id="rejouerButton" onclick="rejouer()">Rejouer</button>
+      <button id="retourButton" onclick="redirigerEtVider()">Accueil</button>
+
+    </div>
 
   </div>
 
   <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
   <script>
     var socket = io();
-    var timeLimitReached;
-    let nb_joueurs=2
-    let timeLeft = 15
+    let nb_joueurs = 2
+
+
+
+
+    document.getElementById('boite_resultats').style.display = 'none';
+    document.getElementById('secondaryButtons').style.display = 'none';
+
     const countdownElement = document.getElementById("countdown")
 
-    const countdownInterval = setInterval(() => {
+    function startTimer() {
+      // Réinitialise les variables de temps
+      timeLimit = 40000
+      timeLeft = 40;
+      timeLimitReached = false;
+      resultatsEnvoyes = false;
+      countdownElement.textContent = "C'est parti !";
+      countdownElement.textContent = `Il vous reste : ${timeLeft} secondes`;
+
+      // Démarre le countdownInterval
+      countdownInterval = setInterval(() => {
         if (timeLeft <= 0) {
-            clearInterval(countdownInterval);
-            countdownElement.textContent = "Temps écoulé !"
+          clearInterval(countdownInterval); // Arrêter l'intervalle
+          countdownElement.textContent = "Partie finie !";
+          timeLimitReached = true;
+          socket.emit("PARTIETERMINEE"); // Partie terminée quand le temps est écoulé
         } else {
-            countdownElement.textContent = `Il vous reste : ${timeLeft} secondes`
-            timeLeft--;
+          countdownElement.textContent = `Il vous reste : ${timeLeft} secondes`;
+          timeLeft--;
         }
-    }, 1000);
+      }, 1000);
+
+      // Démarre le setTimeout pour vérifier la fin du temps limite
+      setTimeout(() => {
+        timeLimitReached = true;
+        if (!resultatsEnvoyes) {
+          checkAllWordsSubmitted();
+          resultatsEnvoyes = true; // Marque que les résultats sont traités
+        }
+        console.log("temps atteint ? : ", timeLimitReached);
+      }, timeLimit);
+    }
+
+    //réinitialiser le timer
+    function resetTemps() {
+      // Réinitialiser les variables de temps
+      clearInterval(countdownInterval); // Arrêter l'ancien intervalle
+      startTimer(); // Redémarrer le timer
+    }
+
+    startTimer()
+
+
 
     const groscontainer = document.getElementById("whole-container")
-    const cardsContainer = document.getElementById("cards-container");
-    const targetArea = document.getElementById("targetArea");
-    const submitButton = document.getElementById("envoi");
-    const resultatsDiv = document.getElementById("resultats");
+    const cardsContainer = document.getElementById("cards-container")
+    const targetArea = document.getElementById("targetArea")
+    const submitButton = document.getElementById("envoi")
+    const motsoumisDiv = document.getElementById("mot-soumis")
+    const resultatsDiv = document.getElementById("resultats")
     const indiceDiv = document.getElementById("indice")
     let letters = [];
     let word = [];
 
     // Récupère les lettres depuis le serveur
     async function fetchLetters() {
-      try {
-        const response = await fetch("/letters");
-        if (!response.ok) throw new Error("Erreur lors de la récupération des lettres");
-        const data = await response.json();
-        letters = data.letters.map(letter => letter.toUpperCase()); // majuscules
+      socket.on('letters', (data) => {
+        letters = data.letters.map(letter => letter.toUpperCase());
+        console.log('jai bien recup les lettres : ', letters); // ici, tu es sûr que `letters` a été mis à jour
         displayCards();
-      } catch (error) {
-        alert("Erreur lors de la récupération des lettres.");
-      }
+      });
     }
 
     // Affiche les cartes des lettres
     function displayCards() {
+      console.log("Je vais bien dans displayCards ", letters)
       cardsContainer.innerHTML = "";
       letters.forEach((letter, index) => {
         const card = document.createElement("div");
@@ -262,138 +373,120 @@
       checkTargetArea();
     }
 
-    socket.on("terminus",data=>{
-      checkAllWordsSubmitted()
-    })
 
-    timeLimitReached = false  
-    const timeLimit = 15000  
 
-    // Fonction qui désactive l'envoi après 40 secondes
-    setTimeout(() => {
-        socket.emit("PARTIETERMINEE")
-        timeLimitReached = true;
-        console.log(timeLimitReached)
-    }, timeLimit);
+
+    const nomJoueur = window.location.pathname.split('/')[2];
 
     // Envoie le mot au serveur
     async function envoi() {
-        const nomJoueur = localStorage.getItem('nomJoueur');
+      if (!word.length) {
+        alert("Veuillez composer un mot !");
+        return;
+      }
 
+      const mot = Array.from(targetArea.children)
+        .map(card => card.textContent)
+        .join(""); // On récupère le texte de chaque carte dans l'ordre de placement
 
-        if (!word.length) {
-            alert("Veuillez composer un mot !");
-            return;
-        }
+      socket.emit('submitWord', { word: mot, nom_joueur: nomJoueur });
 
-        // Crée le mot en parcourant les cartes dans la zone cible dans l'ordre de placement
-        const mot = Array.from(targetArea.children)
-            .map(card => card.textContent)
-            .join(""); // On récupère le texte de chaque carte dans l'ordre de placement
+      motsoumisDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
 
-          
-
-        // Envoi du mot au serveur via une requête POST
-        try {
-            const response = await fetch("/submitWord", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ word: mot ,nom_joueur: nomJoueur }) // Envoie le mot en JSON
-            });
-
-
-
-            if (!response.ok) {
-            // Si la réponse n'est pas ok, récupère l'erreur du corps de la réponse
-              const data = await response.json();  // Récupère les données JSON du serveur
-
-            // Affiche le message d'erreur envoyé par le serveur
-              if (data.error) {
-                  alert(data.error);
-                  arreteJeu();  // Affiche l'erreur retournée par le serveur, comme "mot non trouvé dans le dictionnaire"
-              } else {
-                  alert("Erreur inconnue lors de la soumission du mot");
-              }
-              return;  // Sort de la fonction si une erreur est rencontrée
-            }
-
-            // Si la réponse est ok et qu'il n'y a pas d'erreur
-            resultatsDiv.innerHTML = `<p>Votre mot : ${mot}</p>`;
-
-            arreteJeu();
-          // On ne fait rien de plus ici, le mot est envoyé silencieusement
-        } catch (error) {
-            alert(`Erreur : ${error.message}`);
-          }
     }
 
-  
+
 
     function arreteJeu() {
-        // Désactive le bouton d'envoi
-        submitButton.disabled = true;
-        submitButton.style.cursor = "not-allowed";
+      // Désactive le bouton d'envoi
+      submitButton.disabled = true;
+      submitButton.style.cursor = "not-allowed";
 
-        // Arrête le timer
-        clearInterval(countdownInterval);
-        countdownElement.textContent = "Attente des résultats";
+      // Arrête le timer
+      clearInterval(countdownInterval);
+      countdownElement.textContent = "Attente des résultats";
 
-        clearTimeout(timeLimit);
+      clearTimeout(timeLimit);
     }
 
 
     async function checkAllWordsSubmitted() {
 
+      console.log("Je viens bien dans la fonction checkallblabla")
 
-        try {
-            const wordsResponse = await fetch('/getWords');
-            if (!wordsResponse.ok) {
-                throw new Error("Erreur lors de la récupération des mots des joueurs");
-            }
+      const wordsResponse = await fetch('/getWords');
+      if (!wordsResponse.ok) {
+        throw new Error("Erreur lors de la récupération des mots des joueurs");
+      }
 
-            const wordsData = await wordsResponse.json();
+      const wordsData = await wordsResponse.json();
 
-            // Vérifie si le nombre de mots soumis correspond au nombre de joueurs
-            if (wordsData.mots_joueurs.length === nb_joueurs || timeLimitReached) {
-                countdownElement.textContent = "Partie finie !"
+      // Met à jour l'affichage des mots soumis avec les noms des joueurs
+      const motsListElement = document.getElementById('mots-list');
+      motsListElement.innerHTML = ""; // Réinitialise la liste des mots
 
-                
-                const motOptimalResponse = await fetch('/motOpti');
-                if (!motOptimalResponse.ok) {
-                    throw new Error("Erreur lors de la récupération du mot optimal");
-                }
-
-                const motOptimalData = await motOptimalResponse.json();
-
-                submitButton.style.display = "none"
-
-                alert(`Partie finie ! L'un des mots optimaux etait : ${motOptimalData.motOpti}`)
-                resultatsDiv.innerHTML = `<p>L'un des mots  optimaux etait : ${motOptimalData.motOpti} </p>`;
-                document.querySelector('.target-area').style.display = 'none'; 
-                document.querySelector('.cards-container').style.display = 'none'; 
-                document.querySelector('.indice').style.display = 'none';
-                
+      console.log("test du temps : ", timeLimitReached)
 
 
 
+      // Vérifie si le nombre de mots soumis correspond au nombre de joueurs
+      if (wordsData.mots_joueurs.length === nb_joueurs || timeLimitReached) {
 
-            } else {
-                console.log(`Mots soumis : ${wordsData.mots_joueurs}`);
-            }
-        } catch (error) {
-            alert(`Erreur : ${error.message}`);
+        timeLeft = 0
+        countdownElement.textContent = "Partie finie !";
+
+        socket.on('message_vainqueur', (data) => {
+          const message = data.message;
+
+          // Afficher le message dans la page
+          const messageContainer = document.getElementById('message-vainqueur');
+          if (messageContainer) {
+            messageContainer.textContent = message;
+          } else {
+            console.error("L'élément #message-vainqueur n'a pas été trouvé dans la page.");
+          }
+        });
+
+        const motOptimalResponse = await fetch('/motOpti');
+        if (!motOptimalResponse.ok) {
+          throw new Error("Erreur lors de la récupération du mot optimal");
         }
+
+        const motOptimalData = await motOptimalResponse.json();
+
+        submitButton.style.display = "none";
+
+        document.querySelector('.target-area').style.display = 'none';
+        document.querySelector('.cards-container').style.display = 'none';
+        document.querySelector('.indice').style.display = 'none';
+        document.querySelector('.button-image').style.display = 'none';
+
+        document.getElementById('boite_resultats').style.display = 'block';
+
+        wordsData.mots_joueurs.forEach(entry => {
+          const listItem = document.createElement('li');
+          listItem.textContent = `Mot de ${entry.joueur}: ${entry.mot}`;
+          motsListElement.appendChild(listItem);
+        });
+        console.log("test d'un truc ici")
+        resultatsDiv.innerHTML = `<p>L'un des mots optimaux était : ${motOptimalData.motOpti}</p>`;
+
+        document.getElementById('secondaryButtons').style.display = 'block';
+
+
+
+      }
+
     }
+
 
     let clickCount = 0;
 
-    async function indiceClick(){
+    async function indiceClick() {
       const motOptimalResponse = await fetch('/motOpti');
-                if (!motOptimalResponse.ok) {
-                    throw new Error("Erreur lors de la récupération du mot optimal");
-                }
+      if (!motOptimalResponse.ok) {
+        throw new Error("Erreur lors de la récupération du mot optimal");
+      }
 
       const motOptimalData = await motOptimalResponse.json();
       const motOpti = motOptimalData.motOpti;
@@ -401,25 +494,25 @@
       const def = motOptimalData.def;
 
       clickCount++;  // Incrémente le nombre de clics
-  
+
 
       if (clickCount === 1) {
-        
+
         console.log("Premier clic : recherche du nombres de lettre");
         console.log(motOpti.length)
         indiceDiv.innerHTML = `<p>Indice 1: Le mot est de ${motOpti.length} lettres. </p>`;
-        
+
       } else if (clickCount === 2) {
 
         console.log("Deuxième clic : recherche du type du mot");
-        
+
         console.log(typeMot)
         indiceDiv.innerHTML = `<p>Indice 2: Le mot est un ${typeMot}. </p>`;
 
       } else if (clickCount === 3) {
 
         console.log("Troisième clic : Premiere lettre du mot");
-        
+
         console.log(motOpti[0])
         indiceDiv.innerHTML = `<p>Indice 3: La première lettre du mot est ${motOpti[0]}. </p>`;
 
@@ -430,86 +523,67 @@
         console.log(def);
         indiceDiv.innerHTML = `<p>Indice 4 : ${def}</p>`;
 
-      
+
         console.log("Plus de clics possibles.");
-      
+
         document.querySelector('.button-image').style.display = 'none'; // Cache totalement l'image
 
       }
 
     }
 
-    /*
-      // Fonction pour réinitialiser le jeu
-    function rejouer() {
-      socket.emit('rejouer');
-      resetGame();
-    }
 
-    // Réinitialise l'interface utilisateur pour redémarrer le jeu
-    function resetGame() {
-      // Réinitialiser les variables et l'interface (cartes, zone de cible, timer, etc.)
-      letters = [];
-      word = [];
-      targetArea.innerHTML = "";
-      cardsContainer.innerHTML = "";
-      resultatsDiv.innerHTML = "";
-      
-      // Réinitialiser le timer
-      timeLeft = 39;
-      countdownElement.textContent = "C'est parti !";
-      
-      // Afficher le bouton de soumission
-      submitButton.disabled = false;
-      submitButton.style.cursor = "pointer";
-      
-      // Recharger les lettres
-      fetchLetters();
-      
-      // Réactiver le bouton rejouer
-      document.getElementById("rejouer").style.display = "none"; // Cache le bouton au début
-    }
-
-    // Écoute l'événement de clic sur le bouton "Rejouer"
-    document.getElementById("rejouer").addEventListener("click", rejouer);
-
-    // Réinitialiser l'interface utilisateur à la demande du serveur
-    socket.on('reinitialiserJeu', (data) => {
-      alert(data.message); // Afficher un message de redémarrage
-      resetGame(); // Réinitialiser le jeu
-    });
-    */
-
-
-
-    submitButton.addEventListener("click", envoi);
+    socket.emit('lettresMLPL')
     fetchLetters();
 
     // Lorsqu'un mot est soumis, le serveur émet 'wordSubmitted', et on vérifie les mots
-    socket.on('wordSubmitted', () => {
-        // Appelle la fonction pour vérifier si tous les mots sont soumis
+
+    socket.on('error', function (data) {
+      const errorMessage = data.message;
+
+      // Afficher l'erreur, par exemple, dans une alerte
+      alert(errorMessage); // Tu peux remplacer ça par un affichage plus élégant si tu veux
+    });
+
+    socket.on("wordSubmitted", () => {
+      console.log("J'ai bien parcouru le socket des mots soumis")
+      console.log("Valeur de resultatsEnvoyes: ", resultatsEnvoyes)
+      if (!resultatsEnvoyes) {
         checkAllWordsSubmitted();
-      });
-
-
-      /*
-    // Réinitialisation de la partie
-    document.getElementById("rejouer").addEventListener("click", function() {
-        socket.emit('rejouer');
+        resultatsEnvoyes = true; // marque que les résultats sont traités
+      }
     });
 
-    // Réception de l'événement 'rejouer'
-    socket.on('rejouer', function(data) {
-        // Met à jour l'interface utilisateur avec les nouvelles lettres et réinitialise les mots
-        updateLetters(data.lettres);
-        updateWordList(data.mots_joueurs);
 
-        // Réinitialise la zone de dépôt et le tableau des mots
-        targetArea.innerHTML = "";
-        word = [];
+    function rejouer() {
+      socket.emit('rejouerMLPL')
+
+    }
+
+    socket.on('relancerMLPL', () => {
+      window.location.reload()
+    })
+
+    function redirigerEtVider() {
+      socket.emit('redirigerTousVersAccueilMLPL')
+    }
+
+    socket.on('redirigerVersAccueilMLPL', function () {
+      viderListeJoueurs()
+      window.location.href = '/';  // Rediriger vers la page d'accueil
     });
-    */
-    
+
+    function viderListeJoueurs() {
+      socket.emit('viderLJMLPL')
+      console.log('JE VIDE LA LISTE DES JOUEURS')
+    }
+
+
+
+
+
+
   </script>
 </body>
+
 </html>

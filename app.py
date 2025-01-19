@@ -30,8 +30,8 @@ def MLPL():
 def connection2():
     return render_template('connection2.html')
 
-@app.route('/jeu')
-def jeu():
+@app.route('/jeu/<variable>')
+def jeu(variable):
     return render_template('jeu.html')
 
 @app.route('/jeu2/<variable>')
@@ -109,31 +109,91 @@ def serve_file(filename):
 def moptiMot():
     return jsonify({"letters" : lettres_motOpti, "reste" : lettresPourOptiMot})
 
-@app.route('/letters', methods=['GET'])
-def get_letters():
-    return jsonify({"letters": lettres_globales})
 
 mots_joueurs = []
 
-@app.route('/submitWord', methods=['POST'])
-def submit_word():
-    mot = request.json.get('word')
-    nom_joueur = request.json.get('nom_joueur')
+def motoptinormal():
+    res = ""
+    i = 0
+    while i < (len(limots) - 1):
+        if len(limots[i]) > len(res) and len(limots[i]) <= len(lettres_globales):
+            l2 = []
+            for v in lettres_globales:
+                l2.append(v)
+            if lettredansmot(l2, limots[i]):
+                res = limots[i]
+        i += 1 
+    return res
+
+def determiner_gagnant(joueurs, mot_optimal):
+    """
+    joueurs : liste de dictionnaires [{'joueur': 'Joueur1', 'mot': 'abc'}, {'joueur': 'Joueur2', 'mot': 'abcd'}]
+    mot_optimal : str : le mot optimal de la partie
+    """
+    # Filtrer les joueurs qui ont soumis un mot
+    joueurs_avec_mot = [j for j in joueurs if j['mot']]
+    
+    if not joueurs_avec_mot:
+        return "Aucun gagnant :("
+
+    if len(joueurs_avec_mot) == 1:
+        joueur = joueurs_avec_mot[0]
+        if len(joueur['mot']) == len(mot_optimal):
+            return f"Vainqueur : {joueur['joueur']} ! Bravo, {joueur['joueur']} a trouvé un mot optimal :)"
+        else:
+            return f"Vainqueur : {joueur['joueur']} ! Bravo :)"
+
+    # Si deux joueurs ont soumis un mot
+    joueur1, joueur2 = joueurs_avec_mot
+    mot1, mot2 = joueur1['mot'], joueur2['mot']
+
+    # Vérifier si un ou deux joueurs ont trouvé un mot optimal
+    a_trouve_optimal = lambda mot: len(mot) == len(mot_optimal)
+    if a_trouve_optimal(mot1) and a_trouve_optimal(mot2):
+        return "Bravo ! Vous avez tous les 2 trouvé un mot optimal !"
+    elif a_trouve_optimal(mot1):
+        return f"Vainqueur : {joueur1['joueur']} ! Bravo, {joueur1['joueur']} a trouvé un mot optimal :)"
+    elif a_trouve_optimal(mot2):
+        return f"Vainqueur : {joueur2['joueur']} ! Bravo, {joueur2['joueur']} a trouvé un mot optimal :)"
+
+    # Sinon, comparer la longueur des mots
+    if len(mot1) > len(mot2):
+        return f"Vainqueur : {joueur1['joueur']} ! Bravo :)"
+    elif len(mot2) > len(mot1):
+        return f"Vainqueur : {joueur2['joueur']} ! Bravo :)"
+    else:
+        return "Aucun gagnant :("
+
+
+@socketio.on('submitWord')
+def submitword(data):
+    mot = data.get('word')
+    nom_joueur = data.get('nom_joueur')
+    
     # Vérification de l'existence du mot dans le dictionnaire
     with open('listemotfr.txt', 'r', encoding='utf-8') as file:
         mots = file.read().splitlines()
         if mot not in mots:
             print(f"Mot '{mot}' non trouvé dans le dictionnaire.")
-            return jsonify({"error": f"Attention, {mot} n'est pas dans le dictionnaire."}), 400
+            emit('error', {'message': f"Raté,{mot} n'est pas dans le dictionnaire."})
+            return
+        
+        print(f"Mot reçu : {mot}")
+        mots_joueurs.append({"mot": mot, "joueur": nom_joueur})
+        print(f"Liste des mots : {mots_joueurs}")
+        
+        # Ne pas émettre 'wordSubmitted' tant que la longueur de mots_joueurs n'est pas égale à 2
+        if len(mots_joueurs) == 2:
+            # Si 2 joueurs ont soumis un mot, émettre l'événement 'wordSubmitted' avec la liste des mots
+            emit('wordSubmitted', {'mots_joueurs': mots_joueurs}, broadcast=True)
+
+            # Déterminer le gagnant et envoyer le message de victoire
+            message_vainqueur = determiner_gagnant(mots_joueurs, motoptinormal())
+            emit('message_vainqueur', {'message': message_vainqueur}, broadcast=True)
         else:
-            print(f"Mot reçu : {mot}")
-            mots_joueurs.append(mot)
-            print(f"Liste des mots : {mots_joueurs}")
-            
-            # Émettre un événement pour informer tous les clients que la liste a changé
-            socketio.emit('wordSubmitted', {'mots_joueurs': mots_joueurs})
-            
-            return jsonify({"message": "Mot reçu avec succès"}), 200
+            print(f"Nombre de mots soumis : {len(mots_joueurs)}, en attente du deuxième joueur.")
+
+
 
 @app.route('/getWords', methods=['GET'])
 def get_words():
@@ -203,6 +263,8 @@ def obtenir_definition_wikwik(mot):
 
 @app.route('/motOpti', methods=['GET'])
 def motopti():
+
+    print("lettres qui va etre utilisé pour le mot opti: ",lettres_globales)
     res = ""
     i = 0
     while i < (len(limots) - 1):
@@ -237,16 +299,15 @@ def lettredansmot(lettres_globales, m):
                     i += 1
     return True
 
-# Partie pour gérer la page de connexion
-@socketio.on('connect')
-def handle_connect():
-    # Envoie la liste actuelle des joueurs au nouveau client
-    emit('majJoueurs', [{'nom': nom, 'numJoueur': i + 1} for i, nom in enumerate(noms_joueurs)])
+
+@socketio.on('lettresMLPL')
+def lettresMLPL():
     emit('letters', {"letters": lettres_globales})
 
 @socketio.on('entree')
 def handle_entree(nom_joueur):
     if len(noms_joueurs) < nb_joueurs:
+
 
         if nom_joueur not in noms_joueurs:
             noms_joueurs.append(nom_joueur)
@@ -273,24 +334,40 @@ def handle_entree(nom_joueur):
     else:
         emit('partiePleine', {'message': "La partie est déjà pleine. Vous ne pouvez pas entrer."})
 
-"""
-@socketio.on('rejouer')
-def handle_rejouer():
-    # Réinitialiser les données de la partie pour tous les joueurs
-    global lettres_globales, mots_joueurs, noms_joueurs
-    
-    # Réinitialisation des variables du jeu
-    lettres_globales = tirernlettre(8)  # Générer de nouvelles lettres
-    mots_joueurs = []  # Réinitialiser les mots des joueurs
-    noms_joueurs = []  # Réinitialiser la liste des joueurs
 
-    # Envoyer un message à tous les clients pour réinitialiser le jeu
-    socketio.emit('reinitialiserJeu', {'message': 'La partie redémarre. Préparez-vous !'}, broadcast=True)
-"""
 
 @socketio.on("PARTIETERMINEE")
 def partieTERMINEE():
-    socketio.emit("terminus")
+    message_vainqueur = determiner_gagnant(mots_joueurs, motoptinormal() )
+
+    # Émettre le message à tous les clients
+    emit('message_vainqueur', {'message': message_vainqueur}, broadcast=True)
+
+@socketio.on('rejouerMLPL')
+def rejouerMLPL():
+    global lettres_globales
+    lettres_globales=tirernlettre(8)
+    global mots_joueurs
+    mots_joueurs = []
+    print('Liste des Mots apres avoir rejouer : ',mots_joueurs)
+    emit('letters', {"letters": lettres_globales}, broadcast=True)
+    emit('relancerMLPL', broadcast=True)
+
+@socketio.on('redirigerTousVersAccueilMLPL')
+def redirection():
+    global lettres_globales
+    lettres_globales=tirernlettre(8)
+    global mots_joueurs
+    mots_joueurs = []
+    emit('redirigerVersAccueilMLPL', broadcast=True)  
+
+@socketio.on('viderLJMLPL')
+def viderLJ():
+    global noms_joueurs
+    noms_joueurs = []
+    print("JE VIDE LA LISTE DES JOUEURS", noms_joueurs)
+    
+
 
 
 @socketio.on('disconnect')
@@ -371,7 +448,7 @@ def viderLJ():
     noms_joueursCB = []
     print("JE VIDE LA LISTE DES JOUEURS", noms_joueursCB)
 
-
+    
 @socketio.on('entreeCB')
 def handle_entreeCB(nom_joueur):
     if len(noms_joueursCB) < nb_joueurs:
@@ -456,7 +533,7 @@ def handle_validation(data):
 def handle_demande_joueurs():
     emit('listeJoueurs', noms_joueursCB)
 
-@socketio.on('rejouer')
+@socketio.on('rejouerLCB')
 def handle_rejouer():
     global nombres_tires, nombre_cible
     # Tirer de nouveaux nombres et une nouvelle cible
@@ -470,6 +547,14 @@ def handle_rejouer():
     emit('resetButtons', {}, broadcast=True)  # Nouvelle émission pour réinitialiser les boutons
 
     emit('partieRelancee', {'cible': nombre_cible}, broadcast=True)  # Envoie une indication que la partie a été relancée
+
+@socketio.on('redirigerTousVersAccueilLCB')
+def redirection():
+    global nombres_tires, nombre_cible
+    # Tirer de nouveaux nombres et une nouvelle cible
+    nombres_tires = random.sample(nombres_disponibles, 6)
+    nombre_cible = random.randint(101, 999)
+    emit('redirigerVersAccueilLCB', broadcast=True)  
 
 
 

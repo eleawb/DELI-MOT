@@ -48,6 +48,7 @@
         let nomJoueur = "";
         let numJoueur = 0;
 
+
         socket.on('majJoueurs', data => {
             updatePlayerList(data.map(player => player.nom));
             updateStatuts(data.map(player => player.nom));
@@ -55,19 +56,18 @@
 
 
         function entrerDansLaPartie() {
-            nomJoueur = document.getElementById('nom').value;  // Changer 'pseudo' à 'nom'
-            if (nomJoueur) {
-                socket.emit('nom', nomJoueur); // Émet le nom pour le stocker sur le serveur
-                socket.emit('entree', nomJoueur);
+            nomJoueur = document.getElementById('nom').value; 
+            socket.emit('nom', nomJoueur); // Émet le nom pour le stocker sur le serveur
+            socket.emit('entree', nomJoueur);
 
                  // Désactivation de l'input et du bouton après avoir cliqué sur "Rejoindre"
-                document.getElementById('nom').disabled = true
-                document.getElementById('entrer').disabled = true
+            document.getElementById('nom').disabled = true
+            document.getElementById('entrer').disabled = true
 
-                // Enregistrer le nom du joueur dans le localStorage
-                localStorage.setItem('nomJoueur', nomJoueur)
-            }
+
+            console.log("J'ai bien recup le nom du joueur : ", nomJoueur)
         }
+
 
         function updateStatuts(nomsJoueurs) {
             const statutsElement = document.getElementById('statuts');
@@ -117,7 +117,7 @@
         });
 
         socket.on('partiePrête', data => {
-            window.location.href = '/jeu';  // Redirige vers la page de jeu
+            window.location.href = '/jeu/'+nomJoueur;  // Redirige vers la page de jeu
         });
 
         function updatePlayerList(nomsJoueurs) {
@@ -129,6 +129,8 @@
                 playerList.appendChild(li);
             });
         }
+
+        //test message pr un trucc
         
         
     </script>
