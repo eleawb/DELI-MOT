@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choix des lettres</title>
+
+    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+        let cpt = 0
+        let TabLettres = []
+
+        async function choisir(type) {
+            const response = await fetch('/tirage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ choix: type })
+            });
+            const data = await response.json()
+            socket.emit('lettreTiree', data.lettre) //renvoie au serveur 
+            TabLettres.push(data.lettre) //REMPLIT LA LISTE DE LETTRES
+            console.log(`Lettre tirée : ${data.lettre}: `)
+            console.log(TabLettres) //debug
+
+            cpt += 1
+            updateCompteurLettres(cpt) //pr afficher le cpt qui s'incrémente
+            //si cpt == 8 on envoie TabLettres au jeu pr les afficher
+            if (cpt == 8) {
+                console.log("Envoi des lettres au jeu...");
+                console.log(TabLettres) //debug
+                envoyerLettresJeu(); // Fonction pour envoyer les lettres au jeu
+            }
+        }
+
+        //envoie les lettres au jeu pr le tirage
+        function envoyerLettresJeu() {
+            socket.emit('lettresJeu', { lettres: TabLettres });
+        }
+
+
+        socket.on('redirigerVersChoix', (data) => {
+            window.location.href = data.url // redirige le joueur vers choix.html
+        });
+
+
+        //quand demarrer la partie est cliqué on renvoie au mode selectionne
+        //ajout
+        function demarrerPartie() {
+            var valSelect = document.getElementById('choisir')
+            if (valSelect) {
+                var rep = valSelect.value //recup la valeur choisie pr le mode de jeu
+                console.log("Valeur sélectionnée :", rep)
+                if (rep == '1') {
+                    socket.emit('demarrerPartieNormale') //si mode normal, redirige sur partie normale
+                } else if (rep == '2') {
+                    socket.emit('demarrerPartieScrabble') //si mode scrabble, redirige sur partie scrabble
+                }
+            } else { console.log("l'element n'existe pas") }
+        }
+
+        // Ajout d' un écouteur d'événements sur le bouton "Démarrer la Partie"
+        document.addEventListener('DOMContentLoaded', function () {
+            var demarrerBtn = document.getElementById('partie');
+            if (demarrerBtn) {
+                demarrerBtn.addEventListener('click', demarrerPartie);
+            } else {
+                console.log("Le bouton 'Démarrer la Partie' n'existe pas");
+            }
+        })
+
+
+        socket.on('redirigerVersJeuNorm', (data) => {
+            window.location.href = data.url // Redirige vers jeu.html
+        })
+
+
+        //ajout
+        socket.on('redirigerVersJeuScrab', (data) => {
+            window.location.href = data.url //redirige vers jeuScrab.html
+        })
+
+        socket.on('messageErreur', (data) => {
+            alert(data.message)
+        })
+
+        function updateCompteurLettres(cpt) {
+            //tq maxLettres pas atteint, on peut pas cliquer sur démarrer la partie
+            const maxLettres = 8 //tirage de 8 dans la partie
+            const compteurElement = document.getElementById('compteur-lettres')
+            compteurElement.textContent = `Lettres choisies : (${cpt}/${maxLettres})`
+
+            const demarre = document.getElementById('partie')
+            if (cpt === maxLettres) {
+                if (demarre) demarre.disabled = false
+                //on peut plus cliquer sur consonne ou voyelle
+                recVoy = document.getElementById('voy')
+                recCons = document.getElementById('cons')
+                if (recVoy) recVoy.disabled = true
+                if (recCons) recCons.disabled = true
+
+            }
+
+        }
+
+
+        socket.on('CompteurVisible', (cpt) => {
+            updateCompteurLettres(cpt)
+        })
+
+        socket.on('nvLettre', (lettre) => {
+            popup = document.getElementById('popup')
+            popupMessage = document.getElementById('popup-message')
+
+            // Affiche la lettre tirée dans le message du popup
+            popupMessage.textContent = `Lettre tirée : ${lettre}`
+
+            // Affiche le popup
+            popup.style.display = 'block'
+            popup.style.position = "fixed"
+            pop.style.top = '350px'
+            poup.style.left = '50%'
+            popup.style.transform = 'translateX(-50%)'
+
+
+            // Cache le popup après 2 secondes
+            setTimeout(() => {
+                popup.style.display = 'none'
+            }, 2500)
+        })
+
+    </script>
+</head>
+
+<body>
+    <div class="container mt-5 text-center" id="whole-container">
+        <h1>Choisissez un type de lettres à tour de rôle.</h1>
+        <button id="voy" onclick="choisir('voyelle')">Voyelle</button>
+        <button id="cons" onclick="choisir('consonne')">Consonne</button>
+
+        <!-- Popup pour afficher la lettre tirée -->
+        <div id="popup" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            padding: 20px; background-color: rgba(0, 0, 0, 0.7); color: white; border-radius: 10px;">
+            <p id="popup-message"></p>
+        </div>
+        <!--ajout-->
+        <br><br><br><br><br><br>
+        <p id="compteur-lettres">Lettres choisies : (0/8)</p> <!-- compteur affiché ici -->
+
+        <label for="choisir" id="mode">Mode du jeu :</label>
+        <select id="choisir">
+            <option id="un" value="1">Normal</option>
+            <option id="deux" value="2">Scrabble</option>
+        </select>
+        <br><br>
+        <button id="partie">Démarrer la partie !</button>
+    </div>
+</body>
+<style>
+    #whole-container {
+        text-align: center;
+    }
+
+
+
+    h1 {
+        color: #0c0c0c;
+        /* Vert foncé */
+        font-weight: bold;
+        /* Gras */
+        margin-bottom: 30px;
+        /* Espace avec les cartes */
+        justify-content: center;
+        display: flex;
+        align-items: center;
+    }
+
+    #partie {
+        background-color: #356047;
+        /* Vert foncé */
+        color: #fdf5d4;
+        /* Jaunâtre */
+        border: none;
+        border-radius: 5px;
+        /* Coins arrondis */
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        /* Ombre */
+        font-weight: bold;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: large;
+
+    }
+
+    #voy,
+    #cons {
+        background-color: #356047;
+        /* Vert foncé */
+        color: #fdf5d4;
+        /* Jaunâtre */
+        border: none;
+        border-radius: 5px;
+        /* Coins arrondis */
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        /* Ombre */
+        font-weight: bold;
+        padding: 7px 10px;
+        cursor: pointer;
+        font-size: larger;
+
+    }
+
+    body,
+    html {
+        height: 100%;
+        margin: 0;
+        background-color: #fdf5d4;
+        justify-content: center;
+        display: flex;
+        align-items: center;
+    }
+
+    #mode,
+    #choisir,
+    #compteur-lettres {
+        font-size: x-large;
+
+    }
+
+
+    #partie:hover,
+    #voy:hover,
+    #cons:hover {
+        background-color: #2d4e3b;
+        /* Un peu plus foncé au survol */
+    }
+</style>
+
+</html>
