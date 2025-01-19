@@ -348,7 +348,7 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(144)
+tirage=tirernlettre(44)
 res=""
 for l in tirage:
     res+=l
