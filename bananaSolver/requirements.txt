@@ -1,0 +1,10 @@
+La partie de code permettant de tester le solver se trouve a la fin du code, pour changer la longueurs du tirage il suffit de
+changer le nombre passer en parametre a la fonction tirernlettres().
+
+Tout est commenté dans le code de bananaSolver.py, pour 24 lettres tirées aléatoirement comme prévu dans le jeu
+, il est extrement rare que le solver ne trouve pas de solution. 
+
+Cependant des lors que le nombre de lettres augmente, le code prend plusun peu  de temps et les cas ou le solver ne trouve pas de solution
+parfaite sont légerement plus frequents, bien qu'ils restent relativement rare.
+
+
