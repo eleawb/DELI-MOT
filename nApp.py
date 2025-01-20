@@ -1035,6 +1035,7 @@ def enleverNLettresRand(tab,n):
     lSup = []
     for i in range(n):
         lSup.append(tab.pop(random.randint(0, len(tab)-1)))
+    return lSup
 
 noms_joueursAttenteBC = {}
 noms_joueursBC = {}

@@ -386,13 +386,25 @@ def validerMotBSJuste(tabMots): #envoie qu'au gagnant
     print("boolRep ETAT FINALE : ",boolRep)
     emit("BSMotValider",boolRep)
 
+def enleverNLettresRand(tab,n):
+    lSup = []
+    for i in range(n):
+        randomIndice = random.randint(0, len(tab)-1)
+        print("RANDOM INDICE : ",randomIndice)
+        print("TAB AVANT : ",tab)
+        lSup.append(tab.pop(randomIndice))
+        print("TAB APRES :",tab)
+    return lSup
 
 @socketio.on("piocheBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale
 def piocheBS(data):
     if data['nbTuiles'] <= len(noms_joueursBS[data['nomJoueur']]['regime']) :
         print("Une pioche a été effectué de ",data['nbTuiles']," tuiles par "+data['nomJoueur'])
+        print("REGIME : ",noms_joueursBS[data['nomJoueur']]['regime'])
+        print("nbTuiles : ",data['nbTuiles'])
         pioche = enleverNLettresRand(noms_joueursBS[data['nomJoueur']]['regime'],data['nbTuiles'])
+        print("PIOCHE : ",pioche)
         strP = ""
         for l in pioche :
             strP+=l
@@ -463,10 +475,7 @@ def ciaoJoueur(data):
     emit("rejouerBS")
 
 #BANANA CHRONO
-def enleverNLettresRand(tab,n):
-    lSup = []
-    for i in range(n):
-        lSup.append(tab.pop(random.randint(0, len(tab)-1)))
+
 
 noms_joueursAttenteBC = {}
 noms_joueursBC = {}
