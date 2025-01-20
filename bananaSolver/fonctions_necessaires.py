@@ -5,11 +5,11 @@ with open('listemotfr.txt', 'r', encoding='utf-8') as file:
     limots = [line.strip() for line in file]
 
 #liste des lettre et leur probabilite d'etre tiree
-lettres = ["A","A","A","A","A","A","A","A","A","B","B","C","C","D","D","D","E","E","E","E","E","E","E","E","E","E","E","E","E",
-"E","E","F","F","G","G","H","H","I","I","I","I","I","I","I","I","J","K","L","L","L","L","L","M","M","M","N","N","N","N","N","N",
-"O","O","O","O","O","O","P","P","Q","R","R","R","R","R","R","S","S","S","S","S","S","T","T","T","T","T","T","U","U","U","U","U",
-"U","V","V","W","X","Y","Z","Z"
-]
+lettres = ["A","A","A","A","A","A","A","A","A","A","A","A","A","A","B","B","B","C","C","C","C","D","D","D","D","E","E","E","E","E","E","E","E","E","E","E","E","E","E","E","E","E","E","E","E","E",
+           "F","F","F","G","G","H","H","I","I","I","I","I","I","I","I","I","I","I","I","J","K","L","L","L","L","L","L","L","M","M","M","M","N","N","N","N","N","N",
+            "N","N","N","O","O","O","O","O","O","O","O","O","P","P","P","Q","R","R","R","R","R","R","R","R","R","S","S","S","S","S","S","S","S","S","T","T","T","T","T","T","T","T","T","U","U","U","U","U",
+            "U","U","U","U","V","V","V","W","X","Y","Z","Z"
+            ]
 
 #tire une lettre aleatoire dans lettres
 def genealea():
