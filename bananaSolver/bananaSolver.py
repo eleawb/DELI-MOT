@@ -313,7 +313,7 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(96) # on genere une liste de n lettres
+tirage=tirernlettre(24) # on genere une liste de n lettres
 
 res=""
 for l in tirage:        # on change cette liste en chaine de caracteres
