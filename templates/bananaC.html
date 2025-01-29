@@ -53,8 +53,8 @@
             text-align: center;
             border-radius: 5px;
             /* Coins légèrement arrondis */
-            width: 60px;
-            height: 80px;
+            width: 45px;
+            height: 60px;
             line-height: 60px;
             cursor: grab;
             user-select: none;
@@ -159,7 +159,7 @@
         <div id="present"></div>
         <div id="numTour"></div>
         <div id="main"
-            style="background-color: #2d4e3b; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; width: 100%; height: auto;">
+            style="background-color: #292b96; position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; width: 100%; height: auto;">
             <div id="nosCartes">
                 <p>Votre Main : </p>
                 <div class="cards-container-perso" id="cards-container-perso"></div>
@@ -173,7 +173,7 @@
             <div id="resultats" class="mt-4"></div>
             <div id="remarque"></div>
         </div>
-        <div class="container mt-5 text-center" id="grille" style="background-color: green;">
+        <div class="container mt-5 text-center" id="grille" style="background-color: rgb(49, 148, 161);">
             <center>
                 <div class="cards-container justify-content-center text-center mt-5" id="cards-container"></div>
             </center>
@@ -682,32 +682,7 @@
         })
 
         
-        async function zC() {
-            try {
-                const response = await fetch("/lettresBC");
-                console.log("RESPONSE : ", response)
-                if (!response.ok) throw new Error("Erreur lors de la récupération des lettres");
-                const data = await response.json();
-                regime = data.letters.map(letter => letter.toUpperCase()); // majuscules
-                mainBC = data.mainBC.map(letter => letter.toUpperCase())
-                console.log("MAINBC : ",mainBC)
 
-                //socket.emit("piocheBS",6)
-                affichageCartes(cardsContainer, cardsContainerPerso, 10)
-                affichageCartesPerso(cardsContainerPerso, lettersPerso)
-                for (let lettre of mainBC) {
-                    console.log("JE SUIS LA")
-                    let card = document.createElement("div")
-                    card.textContent = lettre
-                    card.className = "letter-card"
-                    dragCartes(card, cardsContainerPerso)
-                    cardsContainerPerso.appendChild(card)
-                    console.log("card",card)
-                }
-            } catch (error) {
-                alert("Erreur lors de la récupération des lettres.");
-            }
-        }
 
 
         debut()

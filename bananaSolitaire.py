@@ -84,10 +84,7 @@ def enleverNLettres(tab,n):
         lSup.append(tab.pop(0))
     return lSup
 
-def enleverNLettresRand(tab,n):
-    lSup = []
-    for i in range(n):
-        lSup.append(tab.pop(random.randint(0, len(tab)-1)))
+
     return lSup
 
 #AJOUT DE YASIR
@@ -389,13 +386,25 @@ def validerMotBSJuste(tabMots): #envoie qu'au gagnant
     print("boolRep ETAT FINALE : ",boolRep)
     emit("BSMotValider",boolRep)
 
+def enleverNLettresRand(tab,n):
+    lSup = []
+    for i in range(n):
+        randomIndice = random.randint(0, len(tab)-1)
+        print("RANDOM INDICE : ",randomIndice)
+        print("TAB AVANT : ",tab)
+        lSup.append(tab.pop(randomIndice))
+        print("TAB APRES :",tab)
+    return lSup
 
 @socketio.on("piocheBS") #doit renvoyer un booléen #étape 1 : à l'horizontale
 #étape 2 : à la verticale
 def piocheBS(data):
     if data['nbTuiles'] <= len(noms_joueursBS[data['nomJoueur']]['regime']) :
         print("Une pioche a été effectué de ",data['nbTuiles']," tuiles par "+data['nomJoueur'])
+        print("REGIME : ",noms_joueursBS[data['nomJoueur']]['regime'])
+        print("nbTuiles : ",data['nbTuiles'])
         pioche = enleverNLettresRand(noms_joueursBS[data['nomJoueur']]['regime'],data['nbTuiles'])
+        print("PIOCHE : ",pioche)
         strP = ""
         for l in pioche :
             strP+=l
@@ -441,7 +450,6 @@ def tuEsBS(data):
     if not trouve :
         emit('jeNeSaisPasBS',{'message':"Votre nom n'est pas enregistré dans la base de donnée."})
 
-mainBC = enleverNLettres(regime,3)
 @socketio.on('main&regimeBS')
 def mainEtRegimeBS(data):
     print("MAIN & REGIME")
@@ -538,7 +546,7 @@ def ciaoJoueurBC(data):
             numASupp = info['numJoueur']
     for nom,info in noms_joueursBC.items() :
         if info['numJoueur']>numASupp :
-            info['numJoueur'] -= 1
+            info['numJoueur'] -= 2
             emit("changementNumBC",{'numJoueur':info['numJoueur']},broadcast=True)
     for nom in nomsASupp :
         del noms_joueursBC[nom]
@@ -593,23 +601,33 @@ def validerMotBCJuste(data): #envoie qu'au gagnant
 
 noms_joueursAttenteBCa = {}
 noms_joueursBCa = {}
+partiesBCa = {}
 idPartieBCa = 0
 @socketio.on('entreeBCa')
 def entreeBCa(data):
     global idPartieBCa
     pprint(data)
     print("NOM : ",data['nomJoueur'])
+    print("ID PARTIE : ",idPartieBCa)
     if data['nomJoueur'] not in noms_joueursBCa and data['nomJoueur'] not in noms_joueursAttenteBCa :
         if len(noms_joueursAttenteBCa) < 8 :
             #on recherche dans la file d'attente un autre joueur ayant choisi le mm nombre de tuiles
             #on a deux joueurs qui peuvent jouer
-            regime = lettresB.copy()
-            num_joueur1 = len(noms_joueursBC)  
-            noms_joueursBC[data['nomJoueur']] = {'numJoueur':num_joueur1,'regime':regime,'id':idPartieBCa}
+            num_joueur1 = len(noms_joueursBCa)  
+            noms_joueursBCa[data['nomJoueur']] = {'numJoueur':num_joueur1,'id':idPartieBCa}
             print(f"{data['nomJoueur']} est entré(e) dans la partie")
             noms_joueursAttenteBCa[data['nomJoueur']] = {'numJoueur':num_joueur1}
             socketio.emit("entreeBCa",{'numJoueur':num_joueur1,'nomJoueur':data['nomJoueur'],'idPartie':idPartieBCa,'joueursEnAttente':noms_joueursAttenteBCa,'mess':"JE 1"})
             #emit("entreeBCa",{'numJoueur':num_joueur1,'nomJoueur':data['nomJoueur'],'idPartie':idPartieBCa,'joueursEnAttente':noms_joueursAttenteBCa, 'mess':"JE 2"},broadcast=True)
+            if len(noms_joueursAttenteBCa)>=2 :
+                socketio.emit("lancementPossibleBCa",{'joueurs':noms_joueursAttenteBCa})
+            emit("peutQuitterBCa")
+            regime = lettresB.copy()
+            if idPartieBCa not in partiesBCa :
+                partiesBCa[idPartieBCa] = {'nomsJoueurs':[data['nomJoueur']],'regime':regime}
+            else :
+                partiesBCa[idPartieBCa]['nomsJoueurs'].append(data['nomJoueur'])
+                
         else :
             emit('partiePleineBCa',{'message':'Malheureusement, la partie est pleine.'})
     else :
@@ -618,17 +636,171 @@ def entreeBCa(data):
 
 
 @socketio.on('getDonneesBCa')
-def getDonneesBca(data):
+def getDonneesBca():
     print("getDonneeBCa")
-    pprint(data)
     emit("getDonneesBCa",{'joueursEnAttente':noms_joueursAttenteBCa})
 
+@socketio.on('lancerLaPartieBCa')
+def lancerLaPartieBCa(data):
+    global idPartieBCa
+    global noms_joueursAttenteBCa
+    print("lancerLaPartieBCa")
+    socketio.emit("lancerLaPartieBCa",{'joueurs':noms_joueursAttenteBCa})
+    noms_joueursAttenteBCa = {}
+    socketio.emit("getDonneesBCa",{'joueursEnAttente':noms_joueursAttenteBCa})
+    idPartieBCa += 1 #une partie vient de passer
 
 
+@socketio.on('quitterLaPartieBCa')
+def quitterLaPartieBCa(data):
+    print("quitterLaPartieBCa")
+    numASupp = noms_joueursAttenteBCa[data['nomJoueur']]['numJoueur']
+    del noms_joueursAttenteBCa[data['nomJoueur']]
+    del noms_joueursBCa[data['nomJoueur']]
+    partiesBCa[data['id']]['nomsJoueurs'].remove(data['nomJoueur'])
+    for nom,info in noms_joueursAttenteBCa.items():
+        if info['numJoueur'] > numASupp :
+            info['numJoueur'] -= 1
+    print("cond")
+    pprint(noms_joueursAttenteBCa)
+    if len(noms_joueursAttenteBCa.keys())<2:
+        for nom in noms_joueursAttenteBCa.keys():
+            socketio.emit("supLancer",{'nomJoueur':nom})
+    emit("supLancer",{'nomJoueur':data['nomJoueur']})
+    socketio.emit("getDonneesBCa",{'joueursEnAttente':noms_joueursAttenteBCa})
 
+@socketio.on('quiJeSuisBCa')
+def tuEsBCa(data):
+    trouve = False
+    print("QUI SUIS JE ")
+    pprint(data)
+    #pprint(noms_joueursBCa)
+    print("FIN QUI SUIS JE ")
+    for nom,info in noms_joueursBCa.items() :
+        print("NOM : ",nom)
+        #pprint(info)
+        if info['numJoueur']==data['numJoueur'] :
+            trouve = True
+            emit('tuEsBCa',{'nomJoueur':nom,'numJoueur':info['numJoueur'],'id':info['id']})
+    if not trouve :
+        emit('jeNeSaisPasBCa',{'message':"Votre nom n'est pas enregistré dans la base de donnée."})
 
+@socketio.on('main&regimeBCa')
+def mainEtRegimeBCa(data):
+    print("MAIN & REGIME BCA")
+    pprint(data)
+    #pprint(noms_joueursBCa)
+    if len(partiesBCa[data['idPartie']]['nomsJoueurs']) <= 4 :
+        nbTuiles = 21
+    elif len(partiesBCa[data['idPartie']]['nomsJoueurs']) <= 6 :
+        nbTuiles = 15
+    else :
+        nbTuiles = 11
+    main = enleverNLettresRand(partiesBCa[data['idPartie']]['regime'],nbTuiles)
+    noms_joueursBCa[data['nomJoueur']]['main']=main
+    print("La main de "+data['nomJoueur']+" est : ",main)
+    print("Il reste ",len(partiesBCa[data['idPartie']]['regime'])," tuiles dans le régime.")
+    emit("main&regimeBCa",{'main':main})
 
+@socketio.on("piocheBCa") #doit renvoyer un booléen #étape 1 : à l'horizontale
+#étape 2 : à la verticale
+def piocheBCa(data):
+    if data['nbTuiles'] <= len(partiesBCa[data['idPartie']]['regime']) and len(partiesBCa[data['idPartie']]['regime']) > len(partiesBCa[data['idPartie']]['nomsJoueurs']) :
+        print("Une pioche a été effectué de ",data['nbTuiles']," tuiles par "+data['nomJoueur'])
+        pioche = enleverNLettresRand(partiesBCa[data['idPartie']]['regime'],data['nbTuiles'])
+        noms_joueursBCa[data['nomJoueur']]['main'] = [*noms_joueursBCa[data['nomJoueur']]['main'],*pioche] #rajouter la pioche dans la main
+        print("La main du joueur "+data['nomJoueur']+" est : ",noms_joueursBCa[data['nomJoueur']]['main'])
+        print("Il reste ",len(partiesBCa[data['idPartie']]['regime'])," tuiles dans le régime")
+        strP = ""
+        for l in pioche :
+            strP+=l
+        print("EN STRING CA FAIT : ",strP)
+        emit("piocheBCa",{'pioche':pioche})
+    else :
+        emit("piocheEchoueeBCa",{'message':'La pioche a échouée.'})
 
+@socketio.on("donDeTuileBCa")
+def donDeTuileBCa(data):
+    partiesBCa[data['idPartie']]['regime'].append(data['lettre'])
+    print("Il reste désormais ",len(partiesBCa[data['idPartie']]['regime'])," tuiles dans le regime.")
+
+@socketio.on('eliminationBCa')
+def eliminationBCa(data):
+    print("eliminationBCa")
+    print(data['nomJoueur']+" est éliminé après un mauvais banané.")
+    partiesBCa[data['idPartie']]['regime'] =[*partiesBCa[data['idPartie']]['regime'], *noms_joueursBCa[data['nomJoueur']]['main']] #on met sa main dans le régime
+    print("Il reste ",len(partiesBCa[data['idPartie']]['regime'])," tuiles dans le régime")
+    pprint(partiesBCa[data['idPartie']]['nomsJoueurs'])
+    partiesBCa[data['idPartie']]['nomsJoueurs'].remove(data['nomJoueur'])
+    pprint(partiesBCa[data['idPartie']]['nomsJoueurs'])
+    del noms_joueursBCa[data['nomJoueur']]
+    if (len(partiesBCa[data['idPartie']]['nomsJoueurs'])==1) :
+        print(partiesBCa[data['idPartie']]['nomsJoueurs'][0]+" est vainqueur par forfait.")
+        socketio.emit("vainqueurBCa",{'nomJoueur':partiesBCa[data['idPartie']]['nomsJoueurs'][0],'idPartie':data['idPartie']}) #vainqueur par forfait
+    emit("eliminationBCa")
+
+@socketio.on("validerMotBCaJuste") #doit renvoyer un booléen #étape 1 : à l'horizontale
+#étape 2 : à la verticale
+def validerMotBCJuste(data): #envoie qu'au gagnant
+    tabMots = data['tabMots']
+    print("VALIDERMOTBSJuste")
+    print("TABMOT[H] : ",tabMots['H'])
+    print("TABMOT[V] : ",tabMots['V'])
+    boolRep = True
+    for mot in tabMots['H'] :
+        if len(mot)>1 and " " not in mot : 
+            print("le mot : "+mot+" est "+("dans le dico"if motdansledico(mot) else"pas dans le dico"))
+            boolRep = boolRep & motdansledico(mot)
+    for mot in tabMots['V'] :
+        if len(mot)>1 and " " not in mot :
+            print("le mot : "+mot+" est "+("dans le dico"if motdansledico(mot) else"pas dans le dico"))
+            boolRep = boolRep & motdansledico(mot)
+    print("boolRep ETAT FINALE : ",boolRep)
+    for nom,info in noms_joueursBCa.items():
+        print(nom+" a l'id : ",info['id']," comparé à l'id : ",data['id'])
+        if info['id']==data['id'] :
+            print(nom+" est in")
+            emit("BCaMotValider",{'boolRep':boolRep,'nomJoueurV':nom,'nomJoueurJ':data['nomJoueur']})
+            emit("BCaMotValider",{'boolRep':boolRep,'nomJoueurV':nom,'nomJoueurJ':data['nomJoueur']},broadcast=True)
+
+@socketio.on('ciaoJoueurBCa')
+def ciaoJoueurBCa(data):
+    #permet de revenir à l'accueil, les deux joueurs de la partie reviennent à l'accueil
+    print("ciao "+data['nomJoueur'])
+    nomsASupp = []
+    numASupp = 1000
+    for nom,info in noms_joueursBCa.items() :
+        if info['id'] == data['id'] :
+            socketio.emit("ciaoJoueurBCa",{'nomJoueur':nom}) 
+            nomsASupp.append(nom)
+            numASupp = info['numJoueur']
+    nbASupp = len(nomsASupp)
+    for nom,info in noms_joueursBCa.items() :
+        if info['numJoueur']>numASupp :
+            info['numJoueur'] -= nbASupp
+            emit("changementNumBCa",{'numJoueur':info['numJoueur'],'nbJoueurs':nbASupp},broadcast=True)
+    for nom in nomsASupp :
+        del noms_joueursBCa[nom]
+    del partiesBCa[data['id']]
+
+@socketio.on('goLoginBCa')
+def goLoginBCa(data):
+    print(data['nomJoueur']+" veut aller au login")
+    nomsASupp = []
+    numASupp = 1000
+    for nom,info in noms_joueursBCa.items() :
+        if info['id'] == data['id'] :
+            socketio.emit("goLoginBCa",{'nomJoueur':nom})
+            numASupp = info['numJoueur']
+            nomsASupp.append(nom)
+    nbASupp = len(nomsASupp)
+    for nom,info in noms_joueursBCa.items() :
+        if info['numJoueur']>numASupp :
+            emit("changementNumBCa",{'numJoueur':info['numJoueur'],'nbJoueurs':nbASupp},broadcast=True)
+            info['numJoueur'] -= nbASupp
+    for nom in nomsASupp :
+        del noms_joueursBCa[nom]
+    del partiesBCa[data['idPartie']]
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=8888)
