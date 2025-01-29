@@ -6,8 +6,8 @@ import math
 
 class BananaSolver :
     def __init__(self,optiMot):
-        self.grille = [['.' for i in range(len(optiMot)+10)] for i in range (len(optiMot)+10)]
-        self.largeur = len(optiMot)+5
+        self.grille = [['.' for i in range(len(optiMot)+10)] for j in range(len(optiMot)+10)]
+        self.largeur = len(optiMot)+10
         self.milieu = math.floor(self.largeur//2)
         self.grille[self.milieu] = ['.' for i in range(5)]+list(optiMot) +['.' for i in range(5)]
     #ici on creer la classe Banasolver qui represente la grille de jeux qui a pour dimension la longueur du mot 
@@ -41,7 +41,7 @@ class BananaSolver :
                             placementossible =True
                             
                             for i in range(len(mot[0])):                        #parcours de chaque lettre du mot pour verifier si le mot n'invalide pas la grille 
-                                if not(coordlettre[0] + len(mot[0]) > len(self.grille[0]) or (coordlettre[0]-mot[1]+i)<0):   #verifie si le mot rentre bien dans la grille
+                                if not(coordlettre[0] + len(mot[0])  > len(self.grille) or (coordlettre[0]-mot[1]+i)<0):   #verifie si le mot rentre bien dans la grille
                                     
                                     if i<mot[1] and (coordlettre[0]-mot[1]+i)==0:                               #cas ou la lettre est en amont de la lettre permettant la connexitee et ou le mot 
                                                                                                                 #demarre a partir d'un bord superieur du tableau
@@ -258,7 +258,7 @@ def resoudre(ll):
     bs.affichage()
     print("mot choisi : " + optimot)
     print("liste lettres restantes : " + ll)
-    
+    print(len(bs.grille))
     i=0
 
     while len(ll)>0:            #essaye de vider ll tant que possible en alternant l'utilisation de encol() et enligne() pour une meilleure efficacite
@@ -313,14 +313,14 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(24) # on genere une liste de n lettres
+tirage=tirernlettre(40) # on genere une liste de n lettres
 
 res=""
 for l in tirage:        # on change cette liste en chaine de caracteres
     res+=l
 
 
-resoudre(res)           # on passe cette chaine en parametree du solver
+resoudre("SSPSDPAEIAFLOENRUOJSEZETILSLIRIEHLUTCIFC")           # on passe cette chaine en parametree du solver
 
 
 
