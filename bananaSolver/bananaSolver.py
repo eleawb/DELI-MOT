@@ -41,7 +41,7 @@ class BananaSolver :
                             placementossible =True
                             
                             for i in range(len(mot[0])):                        #parcours de chaque lettre du mot pour verifier si le mot n'invalide pas la grille 
-                                if ((coordlettre[0]+i)<len(self.grille[0]) and (coordlettre[0]-mot[1]+i)>=0):   #verifie si le mot rentre bien dans la grille
+                                if not(coordlettre[0] + len(mot[0]) > len(self.grille[0]) or (coordlettre[0]-mot[1]+i)<0):   #verifie si le mot rentre bien dans la grille
                                     
                                     if i<mot[1] and (coordlettre[0]-mot[1]+i)==0:                               #cas ou la lettre est en amont de la lettre permettant la connexitee et ou le mot 
                                                                                                                 #demarre a partir d'un bord superieur du tableau
@@ -138,7 +138,7 @@ class BananaSolver :
                             
                             for i in range(len(mot[0])):
         
-                                if ((coordlettre[1]+i+1)<len(self.grille[0]) and (coordlettre[1]-mot[1]+i)>=0):    
+                                if not(coordlettre[1] + len(mot[0]) > len(self.grille[0]) or (coordlettre[1]-mot[1]+i)<0):   
                                     
                                     if i<mot[1] and (coordlettre[1]-mot[1]+i)==0:
                                         
@@ -181,37 +181,32 @@ class BananaSolver :
                                         
                                             placementossible=False
 
-                                    else:
-
-                                        if not(self.grille[coordlettre[0]][coordlettre[1]+1]=='.' 
-                                        and self.grille[coordlettre[0]][coordlettre[1]-1]=='.'
-                                        and self.grille[coordlettre[0]][coordlettre[1]+i+1]=='.'
-                                        ):
-                                            
-                                            placementossible=False
+                                    
                                     
 
-                                elif i==mot[1] and (coordlettre[1]-mot[1]+i) == len(self.grille[0])-1:
-                                        
-                                        if not(self.grille[coordlettre[0]][coordlettre[1]-1]=='.'                                       
+                                    elif i==mot[1] and (coordlettre[1]-mot[1]+i) == len(self.grille[0])-1:
+                                            
+                                            if not(self.grille[coordlettre[0]][coordlettre[1]-1]=='.'                                       
+                                            ):
+                                                
+                                                placementossible=False
+
+                                    elif i==mot[1] and (coordlettre[1]-mot[1]+i)==0:
+
+                                        if not(self.grille[coordlettre[0]][coordlettre[1]+1]=='.'                          
                                         ):
                                             
                                             placementossible=False
 
-                                elif i==mot[1] and (coordlettre[1]-mot[1]+i)==0:
+                                    else:
 
-                                    if not(self.grille[coordlettre[0]][coordlettre[1]+1]=='.'                          
-                                    ):
-                                        
-                                        placementossible=False
-
+                                        if not(self.grille[coordlettre[0]][coordlettre[1]-1]=='.'
+                                                and self.grille[coordlettre[0]][coordlettre[1]+1]=='.'
+                                        ):
+                                            
+                                            placementossible=False
                                 else:
-
-                                    if not(self.grille[coordlettre[0]][coordlettre[1]-1]=='.'
-                                            and self.grille[coordlettre[0]][coordlettre[1]+1]=='.'
-                                    ):
-                                        
-                                        placementossible=False
+                                    placementossible=False
 
                             if placementossible:
 
@@ -318,7 +313,7 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(24) # on genere une liste de n lettres
+tirage=tirernlettre(96) # on genere une liste de n lettres
 
 res=""
 for l in tirage:        # on change cette liste en chaine de caracteres
