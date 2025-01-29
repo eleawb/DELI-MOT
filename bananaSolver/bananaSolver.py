@@ -1,3 +1,4 @@
+import time
 import random
 from fonctions_necessaires import *
 import math
@@ -258,7 +259,6 @@ def resoudre(ll):
     bs.affichage()
     print("mot choisi : " + optimot)
     print("liste lettres restantes : " + ll)
-    print(len(bs.grille))
     i=0
 
     while len(ll)>0:            #essaye de vider ll tant que possible en alternant l'utilisation de encol() et enligne() pour une meilleure efficacite
@@ -313,15 +313,17 @@ def resoudre(ll):
     return 
 
 
-tirage=tirernlettre(40) # on genere une liste de n lettres
+tirage=tirernlettre(96) # on genere une liste de n lettres
 
 res=""
 for l in tirage:        # on change cette liste en chaine de caracteres
     res+=l
 
-
-resoudre("SSPSDPAEIAFLOENRUOJSEZETILSLIRIEHLUTCIFC")           # on passe cette chaine en parametree du solver
-
+t1=time.time()
+resoudre(res)           # on passe cette chaine en parametree du solver
+t2=time.time()
+tr=t2-t1
+print(tr)
 
 
 
